@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Placeholder app name; change it here and in values-en when the real name is chosen. -->
+    <string name="app_name">Wavo</string>
+
+    <string name="nav_library">Bibliotheek</string>
+    <string name="nav_playlists">Afspeellijsten</string>
+    <string name="nav_settings">Instellingen</string>
+
+    <string name="cancel">Annuleren</string>
+    <string name="save">Opslaan</string>
+    <string name="delete">Verwijderen</string>
+    <string name="create">Maken</string>
+    <string name="name_label">Naam</string>
+
+    <string name="cd_back">Terug</string>
+    <string name="cd_play">Afspelen</string>
+    <string name="cd_pause">Pauzeren</string>
+    <string name="cd_seek_back">10 seconden terug</string>
+    <string name="cd_seek_forward">10 seconden vooruit</string>
+    <string name="cd_drag_handle">Versleep om de volgorde te wijzigen</string>
+    <string name="cd_move_up">Omhoog</string>
+    <string name="cd_move_down">Omlaag</string>
+    <string name="cd_remove_from_playlist">Verwijderen uit afspeellijst</string>
+
+    <!-- Library -->
+    <string name="library_title">Bibliotheek</string>
+    <string name="import_button">Importeren</string>
+    <string name="library_search">Zoek op naam</string>
+    <string name="library_empty_title">Je bibliotheek is nog leeg</string>
+    <string name="library_empty_body">Deel een geluid vanuit een andere app, of voeg een eigen bestand of opname toe. Alles blijft op dit toestel.</string>
+    <string name="library_empty_action">Deel je eerste geluid vanuit een andere app</string>
+    <string name="library_no_results_title">Niets gevonden</string>
+    <string name="library_no_results_body">Pas je zoekopdracht of het filter aan.</string>
+    <string name="sort_label">Sorteren</string>
+    <string name="sort_name">Naam</string>
+    <string name="sort_added">Datum toegevoegd</string>
+    <string name="sort_duration">Duur</string>
+    <string name="filter_all">Alles</string>
+    <string name="source_share">Gedeeld</string>
+    <string name="source_file">Bestand</string>
+    <string name="source_recording">Opname</string>
+    <string name="source_link">Gedownload</string>
+    <string name="default_sound_name">Geluid</string>
+    <string name="source_link_by">Van %1$s</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title_1">Deel een TikTok-geluid</string>
+    <string name="onboarding_body_1">Deel een TikTok, reel of short met Wavo, of plak de link. Het geluid wordt bewaard op je toestel.</string>
+    <string name="onboarding_title_2">Snij bij en herhaal</string>
+    <string name="onboarding_body_2">Snij een geluid bij, verwijder de stilte aan het eind en laat het gekozen stuk herhalen.</string>
+    <string name="onboarding_title_3">Speel overal af</string>
+    <string name="onboarding_body_3">Geluiden spelen ook op de achtergrond en op het vergrendelscherm. Alles werkt offline.</string>
+    <string name="onboarding_skip">Overslaan</string>
+    <string name="onboarding_next">Volgende</string>
+    <string name="onboarding_start">Naar de bibliotheek</string>
+
+    <!-- Import and recording -->
+    <string name="import_title">Geluid importeren</string>
+    <string name="import_explain_share">Deel een TikTok, Instagram-reel of YouTube-short met deze app, of deel een audio- of videobestand. Het geluid wordt gedownload en op je toestel bewaard, zodat je het ook offline kunt beluisteren.</string>
+    <string name="import_explain_limits">Tot 50 MB en 15 minuten. Bij een video wordt alleen het geluid bewaard. Downloaden kan alleen met internet; daarna werkt alles offline.</string>
+    <string name="import_explain_file">Kies een audio- of videobestand op je toestel.</string>
+    <string name="import_pick_file">Bestand kiezen</string>
+    <string name="import_explain_record">Neem zelf iets op, maximaal 60 seconden.</string>
+    <string name="import_record">Opname maken</string>
+    <string name="import_working">Bezig met importeren…</string>
+    <string name="import_downloading">Geluid downloaden…</string>
+    <string name="import_link_only">Er zit geen link of bestand in wat je deelde. Deel de video of het bestand zelf.</string>
+    <string name="import_back_to_library">Terug naar de bibliotheek</string>
+    <string name="import_another">Nog een geluid toevoegen</string>
+    <string name="error_unsupported">Dit bestandstype wordt niet ondersteund. Kies een audio- of videobestand.</string>
+    <string name="error_too_large">Dit bestand is groter dan 50 MB. Kies een kleiner bestand.</string>
+    <string name="error_too_long">Dit geluid is langer dan 15 minuten. Kies een korter fragment.</string>
+    <string name="error_unreadable">Dit bestand kan niet worden gelezen. Het is misschien beschadigd.</string>
+    <string name="error_no_audio">Deze video heeft geen geluidsspoor.</string>
+    <string name="error_download">Dit geluid kon niet worden gedownload. Controleer je internetverbinding, of de video is privé of verwijderd.</string>
+    <string name="record_title">Opname maken</string>
+    <string name="record_explain_mic">De microfoon wordt alleen gebruikt wanneer jij op opnemen drukt. Er wordt niets geüpload.</string>
+    <string name="record_limit">Een opname duurt maximaal %1$d seconden.</string>
+    <string name="record_start">Opnemen</string>
+    <string name="record_stop">Stoppen en opslaan</string>
+    <string name="record_saving">Opname opslaan…</string>
+    <string name="record_saved">De opname staat in je bibliotheek.</string>
+    <string name="record_failed">De opname is niet gelukt. Probeer het opnieuw.</string>
+    <string name="record_elapsed">%1$s</string>
+    <plurals name="import_added">
+        <item quantity="one">%1$d geluid toegevoegd</item>
+        <item quantity="other">%1$d geluiden toegevoegd</item>
+    </plurals>
+
+    <!-- Sound detail -->
+    <string name="detail_rename">Hernoemen</string>
+    <string name="detail_delete">Verwijderen</string>
+    <string name="detail_delete_title">Geluid verwijderen?</string>
+    <string name="detail_delete_body">Het geluid verdwijnt uit de bibliotheek en uit alle afspeellijsten. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="detail_info">Duur %1$s · %2$s</string>
+    <string name="detail_waveform_description">Golfvorm. Start %1$s, eind %2$s. Sleep de handgrepen om bij te snijden.</string>
+    <string name="detail_trimmed_length">Afgesneden lengte: %1$s</string>
+    <string name="detail_position">Positie %1$s</string>
+    <string name="detail_loop">Herhalen</string>
+    <string name="detail_volume">Volume: %1$d%%</string>
+    <string name="detail_edit_header">Bewerken</string>
+    <string name="detail_remove_silence">Stilte aan het eind verwijderen</string>
+    <string name="detail_restore_original">Herstel origineel</string>
+    <string name="detail_original_note">Het originele bestand blijft onaangetast. Herstellen zet het hele geluid weer terug.</string>
+    <string name="detail_silence_removed">Stilte aan het eind is verwijderd.</string>
+    <string name="detail_no_silence">Geen stilte aan het eind gevonden.</string>
+    <string name="detail_silence_failed">Stilte verwijderen is niet gelukt.</string>
+    <string name="detail_restored">Het originele geluid is hersteld.</string>
+    <string name="detail_renamed">Naam opgeslagen.</string>
+    <string name="detail_playlists_header">Afspeellijsten</string>
+    <string name="detail_no_playlists">Er zijn nog geen afspeellijsten. Maak er een op het tabblad Afspeellijsten.</string>
+
+    <!-- Playlists -->
+    <string name="playlists_title">Afspeellijsten</string>
+    <string name="playlists_new">Nieuwe afspeellijst</string>
+    <string name="playlists_empty_title">Nog geen afspeellijsten</string>
+    <string name="playlists_empty_body">Zet geluiden in een lijst om ze in een vaste volgorde af te spelen.</string>
+    <string name="playlist_new_title">Nieuwe afspeellijst</string>
+    <plurals name="playlist_sound_count">
+        <item quantity="one">%1$d geluid</item>
+        <item quantity="other">%1$d geluiden</item>
+    </plurals>
+    <string name="playlist_rename">Afspeellijst hernoemen</string>
+    <string name="playlist_delete">Afspeellijst verwijderen</string>
+    <string name="playlist_delete_title">Afspeellijst verwijderen?</string>
+    <string name="playlist_delete_body">De geluiden blijven in je bibliotheek staan.</string>
+    <string name="playlist_play_all">Alles afspelen</string>
+    <string name="playlist_repeat">Herhalen</string>
+    <string name="playlist_shuffle">Willekeurige volgorde</string>
+    <string name="playlist_reorder_hint">Versleep een geluid of gebruik het menu ⋮ om de volgorde te wijzigen.</string>
+    <string name="playlist_empty_title">Deze lijst is leeg</string>
+    <string name="playlist_empty_body">Voeg geluiden toe vanuit het scherm van een geluid.</string>
+
+    <!-- Settings and privacy -->
+    <string name="settings_title">Instellingen</string>
+    <string name="settings_theme">Thema</string>
+    <string name="theme_system">Systeem</string>
+    <string name="theme_light">Licht</string>
+    <string name="theme_dark">Donker</string>
+    <string name="settings_language">Taal</string>
+    <string name="lang_system">Systeem</string>
+    <string name="lang_nl">Nederlands</string>
+    <string name="lang_en">Engels</string>
+    <string name="settings_threshold">Stilte-drempel</string>
+    <string name="settings_threshold_value">Drempel: %1$d dBFS</string>
+    <string name="settings_threshold_hint">Een lagere waarde betekent dat alleen erg stille stukken als stilte gelden.</string>
+    <string name="settings_loop">Standaard herhalen</string>
+    <string name="settings_loop_default">Herhalen aan bij het afspelen</string>
+    <string name="settings_loop_pause_value">Pauze tussen herhalingen: %1$.1f s</string>
+    <string name="settings_privacy_header">Privacy</string>
+    <string name="settings_privacy">Privacyverklaring</string>
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy_body_local">Alle geluiden blijven op je toestel. Er is geen account en er wordt niets geüpload.</string>
+    <string name="privacy_body_links">Als je een link deelt, haalt de app alleen dat ene geluid op bij de site van de link (bijvoorbeeld TikTok). Er gaat verder niets naar het internet.</string>
+    <string name="privacy_body_mic">De microfoon wordt alleen gebruikt wanneer je zelf een opname maakt.</string>
+    <string name="privacy_body_no_analytics">Er zijn geen analyse- of crashrapporten van derden.</string>
+    <!-- TODO: replace this placeholder with the real privacy statement before release. -->
+    <string name="privacy_todo">TODO: vervang deze tekst door de echte privacyverklaring.</string>
+
+    <!-- Paste a link -->
+    <string name="library_paste_title">Link gekopieerd?</string>
+    <string name="library_paste_body">Kopieer een TikTok-link en plak hem hier. Het geluid komt in je bibliotheek.</string>
+    <string name="paste_link">Link plakken</string>
+    <string name="paste_no_link">Er staat geen link op je klembord.</string>
+    <string name="import_link_label">Link van TikTok, Instagram of YouTube</string>
+    <string name="import_link_download">Geluid downloaden</string>
+    <string name="cd_play_sound">%1$s afspelen</string>
+    <string name="cd_pause_sound">%1$s pauzeren</string>
+
+    <!-- Share card -->
+    <string name="share_working_link">Geluid ophalen…</string>
+    <string name="share_working_file">Geluid opslaan…</string>
+    <string name="share_working_body">Je kunt dit venster sluiten. Het gaat gewoon verder.</string>
+    <string name="share_hide">Verbergen</string>
+    <string name="share_saved_title">Opgeslagen in je bibliotheek</string>
+    <string name="share_saved_toast">Opgeslagen in Wavo: %1$s</string>
+    <string name="share_open_app">Open Wavo</string>
+    <string name="share_done">Klaar</string>
+    <string name="share_close">Sluiten</string>
+    <string name="library_recent">Recent toegevoegd</string>
+    <string name="library_all_sounds">Al je geluiden</string>
+
+    <string name="import_sheet_title">Geluid toevoegen</string>
+    <string name="import_paste_hint">Van TikTok, Instagram of YouTube</string>
+    <string name="import_another_short">Nog een</string>
+    <string name="import_try_again">Opnieuw</string>
+    <string name="detail_add_to_playlist">Toevoegen aan afspeellijst</string>
+    <string name="detail_in_no_playlist">Nog in geen enkele afspeellijst</string>
+    <plurals name="detail_in_playlists">
+        <item quantity="one">In %d afspeellijst</item>
+        <item quantity="other">In %d afspeellijsten</item>
+    </plurals>
+    <string name="paste_short">Plakken</string>
+    <string name="spotify">Spotify</string>
+    <string name="spotify_searching">Zoeken op Spotify…</string>
+    <string name="spotify_no_results">Geen Spotify-resultaten gevonden</string>
+    <string name="spotify_found">Gelijkaardig Spotify-resultaat gevonden</string>
+    <string name="spotify_add">Toevoegen aan Spotify-playlist</string>
+    <string name="spotify_pick_playlist">Kies een playlist</string>
+    <string name="spotify_no_playlists">Je hebt nog geen eigen playlists op Spotify.</string>
+    <string name="spotify_added">Toegevoegd aan %1$s</string>
+    <string name="spotify_error">Spotify is nu niet bereikbaar. Probeer het later opnieuw.</string>
+    <string name="spotify_connect">Spotify koppelen</string>
+    <string name="spotify_disconnect">Spotify ontkoppelen</string>
+    <string name="spotify_connect_hint">Koppel Spotify via de Spotify-site om dit nummer te zoeken en in een playlist te zetten.</string>
+    <string name="spotify_need_client_id">Vul bij Instellingen je Spotify Client ID in om dit nummer op Spotify te zoeken.</string>
+    <string name="spotify_connected_toast">Spotify is gekoppeld</string>
+    <string name="spotify_login_failed">Koppelen met Spotify is niet gelukt</string>
+    <string name="spotify_client_id">Spotify Client ID</string>
+    <string name="spotify_save_id">Client ID opslaan</string>
+    <string name="spotify_status_connected">Gekoppeld</string>
+    <string name="spotify_status_not_connected">Niet gekoppeld</string>
+    <string name="spotify_settings_explain">Maak een gratis app op developer.spotify.com, zet als Redirect URI %1$s en plak hier de Client ID.</string>
+    <string name="cd_more_options">Meer opties voor %1$s</string>
+    <string name="spotify_settings_intro">Koppel je Spotify-account: je gaat naar de Spotify-site, tikt op Akkoord en komt meteen terug. Daarna kan Wavo gedeelde nummers in je Spotify-playlists zetten.</string>
+    <string name="spotify_change_app">Spotify-app wijzigen</string>
+    <string name="spotify_setup_title">Spotify koppelen</string>
+    <string name="spotify_setup_why">Spotify laat alleen apps die bij hen geregistreerd zijn een account koppelen. Wavo heeft nog geen eigen Spotify-app, dus maak je er eenmalig zelf een aan. Dat is gratis en duurt ongeveer een minuut. Daarna is koppelen gewoon: knop, Akkoord, klaar.</string>
+    <string name="spotify_setup_step1">1. Maak een app op de Spotify-site (naam en beschrijving mogen alles zijn, vink Web API aan)</string>
+    <string name="spotify_setup_open">Open Spotify for Developers</string>
+    <string name="spotify_setup_step2">2. Tik hieronder om de Redirect URI te kopiëren en plak hem bij Redirect URIs</string>
+    <string name="spotify_setup_step3">3. Kopieer de Client ID van je app en plak hem hier</string>
+    <string name="spotify_setup_continue">Verder naar Spotify</string>
+</resources>

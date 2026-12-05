@@ -1,0 +1,23 @@
+# Build output and IDE files
+build/
+.gradle/
+.kotlin/
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Machine-specific: Android SDK path
+local.properties
+
+# Signing keys never go in the repo
+*.jks
+*.keystore
+
+# Built apps (attach them to a GitHub Release instead)
+*.apk
+*.aab
+
+.DS_Store
+Thumbs.db

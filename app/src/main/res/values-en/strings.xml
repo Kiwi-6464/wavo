@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Placeholder app name; change it here and in values when the real name is chosen. -->
+    <string name="app_name">Wavo</string>
+
+    <string name="nav_library">Library</string>
+    <string name="nav_playlists">Playlists</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="create">Create</string>
+    <string name="name_label">Name</string>
+
+    <string name="cd_back">Back</string>
+    <string name="cd_play">Play</string>
+    <string name="cd_pause">Pause</string>
+    <string name="cd_seek_back">Back 10 seconds</string>
+    <string name="cd_seek_forward">Forward 10 seconds</string>
+    <string name="cd_drag_handle">Drag to change the order</string>
+    <string name="cd_move_up">Move up</string>
+    <string name="cd_move_down">Move down</string>
+    <string name="cd_remove_from_playlist">Remove from playlist</string>
+
+    <!-- Library -->
+    <string name="library_title">Library</string>
+    <string name="import_button">Import</string>
+    <string name="library_search">Search by name</string>
+    <string name="library_empty_title">Your library is empty</string>
+    <string name="library_empty_body">Share a sound from another app, or add your own file or recording. Everything stays on this device.</string>
+    <string name="library_empty_action">Share your first sound from another app</string>
+    <string name="library_no_results_title">Nothing found</string>
+    <string name="library_no_results_body">Change your search or filter.</string>
+    <string name="sort_label">Sort</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_added">Date added</string>
+    <string name="sort_duration">Duration</string>
+    <string name="filter_all">All</string>
+    <string name="source_share">Shared</string>
+    <string name="source_file">File</string>
+    <string name="source_recording">Recording</string>
+    <string name="source_link">Downloaded</string>
+    <string name="default_sound_name">Sound</string>
+    <string name="source_link_by">By %1$s</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title_1">Share a TikTok sound</string>
+    <string name="onboarding_body_1">Share a TikTok, reel or short with Wavo, or paste the link. The sound is kept on your device.</string>
+    <string name="onboarding_title_2">Trim and repeat</string>
+    <string name="onboarding_body_2">Trim a sound, remove the silence at the end, and repeat the part you chose.</string>
+    <string name="onboarding_title_3">Play anywhere</string>
+    <string name="onboarding_body_3">Sounds also play in the background and on the lock screen. Everything works offline.</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_start">Go to the library</string>
+
+    <!-- Import and recording -->
+    <string name="import_title">Import a sound</string>
+    <string name="import_explain_share">Share a TikTok, Instagram reel or YouTube short with this app, or share an audio or video file. The sound is downloaded and kept on your device, so you can listen offline too.</string>
+    <string name="import_explain_limits">Up to 50 MB and 15 minutes. For a video, only the sound is kept. Downloading needs internet; after that everything works offline.</string>
+    <string name="import_explain_file">Choose an audio or video file on your device.</string>
+    <string name="import_pick_file">Choose a file</string>
+    <string name="import_explain_record">Record something yourself, up to 60 seconds.</string>
+    <string name="import_record">Make a recording</string>
+    <string name="import_working">Importing…</string>
+    <string name="import_downloading">Downloading sound…</string>
+    <string name="import_link_only">What you shared has no link or file. Share the video or the file itself.</string>
+    <string name="import_back_to_library">Back to the library</string>
+    <string name="import_another">Add another sound</string>
+    <string name="error_unsupported">This file type is not supported. Choose an audio or video file.</string>
+    <string name="error_too_large">This file is larger than 50 MB. Choose a smaller file.</string>
+    <string name="error_too_long">This sound is longer than 15 minutes. Choose a shorter clip.</string>
+    <string name="error_unreadable">This file cannot be read. It may be damaged.</string>
+    <string name="error_no_audio">This video has no sound track.</string>
+    <string name="error_download">This sound could not be downloaded. Check your internet connection, or the video may be private or removed.</string>
+    <string name="record_title">Make a recording</string>
+    <string name="record_explain_mic">The microphone is used only when you press record. Nothing is uploaded.</string>
+    <string name="record_limit">A recording can be up to %1$d seconds long.</string>
+    <string name="record_start">Record</string>
+    <string name="record_stop">Stop and save</string>
+    <string name="record_saving">Saving recording…</string>
+    <string name="record_saved">The recording is in your library.</string>
+    <string name="record_failed">The recording did not work. Please try again.</string>
+    <string name="record_elapsed">%1$s</string>
+    <plurals name="import_added">
+        <item quantity="one">%1$d sound added</item>
+        <item quantity="other">%1$d sounds added</item>
+    </plurals>
+
+    <!-- Sound detail -->
+    <string name="detail_rename">Rename</string>
+    <string name="detail_delete">Delete</string>
+    <string name="detail_delete_title">Delete this sound?</string>
+    <string name="detail_delete_body">The sound is removed from the library and from all playlists. This cannot be undone.</string>
+    <string name="detail_info">Length %1$s · %2$s</string>
+    <string name="detail_waveform_description">Waveform. Start %1$s, end %2$s. Drag the handles to trim.</string>
+    <string name="detail_trimmed_length">Trimmed length: %1$s</string>
+    <string name="detail_position">Position %1$s</string>
+    <string name="detail_loop">Repeat</string>
+    <string name="detail_volume">Volume: %1$d%%</string>
+    <string name="detail_edit_header">Edit</string>
+    <string name="detail_remove_silence">Remove silence at the end</string>
+    <string name="detail_restore_original">Restore original</string>
+    <string name="detail_original_note">The original file is not changed. Restoring plays the whole sound again.</string>
+    <string name="detail_silence_removed">Silence at the end was removed.</string>
+    <string name="detail_no_silence">No silence found at the end.</string>
+    <string name="detail_silence_failed">Removing silence did not work.</string>
+    <string name="detail_restored">The original sound is restored.</string>
+    <string name="detail_renamed">Name saved.</string>
+    <string name="detail_playlists_header">Playlists</string>
+    <string name="detail_no_playlists">There are no playlists yet. Make one on the Playlists tab.</string>
+
+    <!-- Playlists -->
+    <string name="playlists_title">Playlists</string>
+    <string name="playlists_new">New playlist</string>
+    <string name="playlists_empty_title">No playlists yet</string>
+    <string name="playlists_empty_body">Put sounds in a list to play them in a fixed order.</string>
+    <string name="playlist_new_title">New playlist</string>
+    <plurals name="playlist_sound_count">
+        <item quantity="one">%1$d sound</item>
+        <item quantity="other">%1$d sounds</item>
+    </plurals>
+    <string name="playlist_rename">Rename playlist</string>
+    <string name="playlist_delete">Delete playlist</string>
+    <string name="playlist_delete_title">Delete this playlist?</string>
+    <string name="playlist_delete_body">The sounds stay in your library.</string>
+    <string name="playlist_play_all">Play all</string>
+    <string name="playlist_repeat">Repeat</string>
+    <string name="playlist_shuffle">Shuffle</string>
+    <string name="playlist_reorder_hint">Drag a sound, or use its ⋮ menu, to change the order.</string>
+    <string name="playlist_empty_title">This playlist is empty</string>
+    <string name="playlist_empty_body">Add sounds from a sound\'s screen.</string>
+
+    <!-- Settings and privacy -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_language">Language</string>
+    <string name="lang_system">System</string>
+    <string name="lang_nl">Nederlands</string>
+    <string name="lang_en">English</string>
+    <string name="settings_threshold">Silence threshold</string>
+    <string name="settings_threshold_value">Threshold: %1$d dBFS</string>
+    <string name="settings_threshold_hint">A lower value means only very quiet parts count as silence.</string>
+    <string name="settings_loop">Default repeat</string>
+    <string name="settings_loop_default">Repeat on when playing</string>
+    <string name="settings_loop_pause_value">Pause between repeats: %1$.1f s</string>
+    <string name="settings_privacy_header">Privacy</string>
+    <string name="settings_privacy">Privacy statement</string>
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy_body_local">All sounds stay on your device. There is no account and nothing is uploaded.</string>
+    <string name="privacy_body_links">When you share a link, the app fetches only that one sound from the link\'s site (for example TikTok). Nothing else goes to the internet.</string>
+    <string name="privacy_body_mic">The microphone is used only when you make a recording yourself.</string>
+    <string name="privacy_body_no_analytics">There are no analytics or crash reports from third parties.</string>
+    <!-- TODO: replace this placeholder with the real privacy statement before release. -->
+    <string name="privacy_todo">TODO: replace this text with the real privacy statement.</string>
+
+    <!-- Paste a link -->
+    <string name="library_paste_title">Copied a link?</string>
+    <string name="library_paste_body">Copy a TikTok link and paste it here. The sound goes into your library.</string>
+    <string name="paste_link">Paste link</string>
+    <string name="paste_no_link">There is no link on your clipboard.</string>
+    <string name="import_link_label">Link from TikTok, Instagram or YouTube</string>
+    <string name="import_link_download">Download sound</string>
+    <string name="cd_play_sound">Play %1$s</string>
+    <string name="cd_pause_sound">Pause %1$s</string>
+
+    <!-- Share card -->
+    <string name="share_working_link">Fetching sound…</string>
+    <string name="share_working_file">Saving sound…</string>
+    <string name="share_working_body">You can close this. It keeps going.</string>
+    <string name="share_hide">Hide</string>
+    <string name="share_saved_title">Saved to your library</string>
+    <string name="share_saved_toast">Saved to Wavo: %1$s</string>
+    <string name="share_open_app">Open Wavo</string>
+    <string name="share_done">Done</string>
+    <string name="share_close">Close</string>
+    <string name="library_recent">Recently added</string>
+    <string name="library_all_sounds">All your sounds</string>
+
+    <string name="import_sheet_title">Add a sound</string>
+    <string name="import_paste_hint">From TikTok, Instagram or YouTube</string>
+    <string name="import_another_short">Add another</string>
+    <string name="import_try_again">Try again</string>
+    <string name="detail_add_to_playlist">Add to playlist</string>
+    <string name="detail_in_no_playlist">Not in a playlist yet</string>
+    <plurals name="detail_in_playlists">
+        <item quantity="one">In %d playlist</item>
+        <item quantity="other">In %d playlists</item>
+    </plurals>
+    <string name="paste_short">Paste</string>
+    <string name="spotify">Spotify</string>
+    <string name="spotify_searching">Searching Spotify…</string>
+    <string name="spotify_no_results">No Spotify results found</string>
+    <string name="spotify_found">Similar Spotify result found</string>
+    <string name="spotify_add">Add to Spotify playlist</string>
+    <string name="spotify_pick_playlist">Choose a playlist</string>
+    <string name="spotify_no_playlists">You have no playlists of your own on Spotify yet.</string>
+    <string name="spotify_added">Added to %1$s</string>
+    <string name="spotify_error">Spotify cannot be reached right now. Try again later.</string>
+    <string name="spotify_connect">Connect Spotify</string>
+    <string name="spotify_disconnect">Disconnect Spotify</string>
+    <string name="spotify_connect_hint">Connect Spotify to look up this song and add it to a playlist.</string>
+    <string name="spotify_need_client_id">Enter your Spotify Client ID in Settings to look up this song on Spotify.</string>
+    <string name="spotify_connected_toast">Spotify is connected</string>
+    <string name="spotify_login_failed">Could not connect to Spotify</string>
+    <string name="spotify_client_id">Spotify Client ID</string>
+    <string name="spotify_save_id">Save Client ID</string>
+    <string name="spotify_status_connected">Connected</string>
+    <string name="spotify_status_not_connected">Not connected</string>
+    <string name="spotify_settings_explain">Create a free app on developer.spotify.com, set %1$s as its Redirect URI and paste its Client ID here.</string>
+    <string name="cd_more_options">More options for %1$s</string>
+    <string name="spotify_settings_intro">Connect your Spotify account: you go to the Spotify site, tap Agree and come straight back. Then Wavo can add shared songs to your Spotify playlists.</string>
+    <string name="spotify_change_app">Change Spotify app</string>
+    <string name="spotify_setup_title">Connect Spotify</string>
+    <string name="spotify_setup_why">Spotify only lets registered apps connect an account. Wavo has no Spotify app of its own yet, so you create one once yourself. It is free and takes about a minute. After that, connecting is simply: button, Agree, done.</string>
+    <string name="spotify_setup_step1">1. Create an app on the Spotify site (any name and description, tick Web API)</string>
+    <string name="spotify_setup_open">Open Spotify for Developers</string>
+    <string name="spotify_setup_step2">2. Tap below to copy the Redirect URI and paste it under Redirect URIs</string>
+    <string name="spotify_setup_step3">3. Copy your app’s Client ID and paste it here</string>
+    <string name="spotify_setup_continue">Continue to Spotify</string>
+</resources>
