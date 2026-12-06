@@ -3,8 +3,8 @@ package app.geluidsbibliotheek.domain
 /** A song as Spotify's public track page names it. */
 data class SpotifySong(val title: String, val artist: String?, val coverUrl: String?, val spotifyId: String? = null)
 
-/** A shared Spotify playlist or album with its songs (the embed page lists at most 100). */
-data class SpotifyCollection(val name: String, val songs: List<SpotifySong>)
+/** A playlist or album with its songs. [capped]: Spotify's embed page stopped at its 100-song limit. */
+data class SpotifyCollection(val name: String, val songs: List<SpotifySong>, val capped: Boolean = false)
 
 /**
  * Reads title and artist of a shared Spotify track from its embed page. Spotify's audio itself is encrypted,
@@ -52,7 +52,7 @@ object SpotifyLink {
             SpotifySong(title, t.optString("subtitle").trim().ifEmpty { null }, albumCover, t.optString("uri").removePrefix("spotify:track:").ifBlank { null })
         }
         if (songs.isEmpty()) return null
-        return SpotifyCollection(entity.optString("name").ifBlank { entity.optString("title") }.ifBlank { "Spotify" }, songs)
+        return SpotifyCollection(entity.optString("name").ifBlank { entity.optString("title") }.ifBlank { "Spotify" }, songs, capped = songs.size >= 100)
     }
 
     private fun entity(html: String): org.json.JSONObject? {

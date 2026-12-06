@@ -18,7 +18,7 @@ library to their servers. Wavo does none of that. Everything stays on your phone
 ## What it does
 
 - **Share a TikTok to Wavo**: it downloads the sound (with the video's cover as its picture) and keeps it offline. Photo posts work too.
-- **Share from Spotify**: a song, a playlist or an album. For playlists you pick which songs to add; they download in the background into a new Wavo playlist. No Spotify account needed.
+- **Share from Spotify**: a song, a playlist or an album. For playlists you pick which songs to add; they download in the background into a new Wavo playlist. No Spotify account needed. Spotify only shows the first 100 songs of a shared playlist; for longer ones, export the playlist as CSV (for example with Exportify) and share or open that file with Wavo.
 - **Synced lyrics**: lyrics scroll along with the music, like on Spotify, also for a TikTok clip of a song.
 - **Save as WAV** to use a sound in other apps.
 - **Paste a link** or pick an audio/video file, or record a sound yourself.

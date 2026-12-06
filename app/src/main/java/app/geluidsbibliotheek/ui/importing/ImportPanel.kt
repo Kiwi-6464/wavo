@@ -62,6 +62,7 @@ import app.geluidsbibliotheek.data.ImportException
 import app.geluidsbibliotheek.data.SoundEntity
 import app.geluidsbibliotheek.data.SoundSource
 import app.geluidsbibliotheek.domain.ImportRules
+import app.geluidsbibliotheek.domain.PlaylistCsv
 import app.geluidsbibliotheek.domain.SpotifyCollection
 import app.geluidsbibliotheek.domain.SpotifyLink
 import app.geluidsbibliotheek.domain.SpotifySong
@@ -107,6 +108,14 @@ class ImportJobViewModel(private val app: Context, private val container: AppCon
     /** Starts at most once per job; [uris] are files, [text] may hold a link. */
     fun start(uris: List<Uri>, text: String?) {
         if (_state.value is ImportJobState.Working) return
+        // An exported playlist (CSV): the song picker, with every song in the file.
+        if (uris.size == 1 && isCsv(uris[0])) {
+            _state.value = ImportJobState.Working(downloading = false)
+            container.scope.launch {
+                _state.value = readCsv(uris[0])?.let { ImportJobState.Picking(it) } ?: ImportJobState.Failed(ImportError.UNREADABLE)
+            }
+            return
+        }
         val url = ImportRules.findUrl(text)
         if (uris.isEmpty() && url == null) {
             _state.value = ImportJobState.NoLink
@@ -132,6 +141,37 @@ class ImportJobViewModel(private val app: Context, private val container: AppCon
                 message?.let { Toast.makeText(app, it, Toast.LENGTH_LONG).show() }
             }
         }
+    }
+
+    private fun displayName(uri: Uri): String = runCatching {
+        app.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        }
+    }.getOrNull() ?: uri.lastPathSegment.orEmpty()
+
+    private fun isCsv(uri: Uri): Boolean =
+        app.contentResolver.getType(uri) in setOf("text/csv", "text/comma-separated-values", "application/csv") ||
+            displayName(uri).endsWith(".csv", ignoreCase = true)
+
+    private suspend fun readCsv(uri: Uri) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        try {
+            val bytes = app.contentResolver.openInputStream(uri)?.use { it.readNBytesCompat(MAX_CSV_BYTES) } ?: return@withContext null
+            PlaylistCsv.parse(bytes.toString(Charsets.UTF_8), displayName(uri).substringBeforeLast('.'))
+        } catch (e: Exception) {
+            Log.e(TAG, "Could not read the playlist file", e)
+            null
+        }
+    }
+
+    private fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        while (out.size() < max) {
+            val n = read(buf, 0, minOf(buf.size, max - out.size()))
+            if (n < 0) break
+            out.write(buf, 0, n)
+        }
+        return out.toByteArray()
     }
 
     /** Downloads the chosen songs in the background into a new Wavo playlist named after the Spotify one. */
@@ -173,6 +213,7 @@ class ImportJobViewModel(private val app: Context, private val container: AppCon
 
     private companion object {
         const val TAG = "GB.Import"
+        const val MAX_CSV_BYTES = 10 * 1024 * 1024
     }
 }
 
@@ -384,7 +425,7 @@ private fun SongPicker(collection: SpotifyCollection, onAdd: (List<SpotifySong>)
             }
         }
     }
-    if (songs.size >= 100) {
+    if (collection.capped) {
         Text(stringResource(R.string.picker_limit), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     Button(

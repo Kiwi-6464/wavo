@@ -55,6 +55,7 @@ class ShareActivity : ComponentActivity() {
         val container = (application as GeluidsApp).container
         val uris: List<Uri> = when (intent.action) {
             Intent.ACTION_SEND -> listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))
+            Intent.ACTION_VIEW -> listOfNotNull(intent.data) // opening an exported playlist (CSV)
             Intent.ACTION_SEND_MULTIPLE ->
                 IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
             else -> emptyList()

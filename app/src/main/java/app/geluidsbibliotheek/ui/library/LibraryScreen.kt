@@ -145,7 +145,7 @@ fun LibraryScreen(
                 if (importState == ImportJobState.Idle) {
                     ImportOptions(
                         onPaste = pasteLink,
-                        onPickFile = { picker.launch(arrayOf("audio/*", "video/*")) },
+                        onPickFile = { picker.launch(arrayOf("audio/*", "video/*", "text/csv", "text/comma-separated-values", "application/csv", "text/plain")) },
                         onRecord = {
                             sheetOpen = false
                             onRecord()

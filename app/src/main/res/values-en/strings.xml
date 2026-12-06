@@ -231,7 +231,7 @@
     <string name="picker_selected">%1$d of %2$d selected</string>
     <string name="picker_all">All</string>
     <string name="picker_none">None</string>
-    <string name="picker_limit">Spotify shows at most 100 songs of this list here.</string>
+    <string name="picker_limit">Spotify only shows 100 songs of this list here. Want them all? Export the playlist as CSV (for example with Exportify) and share or open that file with Wavo.</string>
     <string name="batch_starting">Starting…</string>
     <string name="batch_channel">Importing playlist</string>
     <string name="batch_progress">%1$d of %2$d: %3$s</string>

@@ -231,7 +231,7 @@
     <string name="picker_selected">%1$d van %2$d gekozen</string>
     <string name="picker_all">Alles</string>
     <string name="picker_none">Niets</string>
-    <string name="picker_limit">Spotify toont hier maximaal 100 nummers van deze lijst.</string>
+    <string name="picker_limit">Spotify laat hier maar 100 nummers van deze lijst zien. Wil je ze allemaal? Exporteer de playlist als CSV (bijvoorbeeld met Exportify) en deel of open dat bestand met Wavo.</string>
     <string name="batch_starting">Bezig met starten…</string>
     <string name="batch_channel">Afspeellijst importeren</string>
     <string name="batch_progress">%1$d van %2$d: %3$s</string>
