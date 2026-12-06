@@ -190,6 +190,7 @@ class SoundViewModel(
     fun togglePlay() {
         val current = sound.value ?: return
         if (playback.value.soundId == soundId && playback.value.hasItem) {
+            player.setLoop(_loop.value) // it may have been started elsewhere with other repeat settings
             player.togglePlayPause()
         } else {
             viewModelScope.launch {

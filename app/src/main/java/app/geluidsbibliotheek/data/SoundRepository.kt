@@ -7,8 +7,12 @@ import android.provider.OpenableColumns
 import android.util.Log
 import app.geluidsbibliotheek.audio.AudioDecoder
 import app.geluidsbibliotheek.audio.AudioTrackExtractor
+import app.geluidsbibliotheek.audio.WavWriter
 import app.geluidsbibliotheek.domain.ImportRules
 import app.geluidsbibliotheek.domain.SilenceDetector
+import app.geluidsbibliotheek.domain.SpotifyLink
+import app.geluidsbibliotheek.domain.SpotifySong
+import app.geluidsbibliotheek.domain.TikTokPage
 import app.geluidsbibliotheek.domain.TrimMath
 import app.geluidsbibliotheek.domain.Waveform
 import com.yausername.youtubedl_android.YoutubeDL
@@ -81,21 +85,23 @@ class SoundRepository(
     suspend fun importFromLink(url: String): Long = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "download-${UUID.randomUUID()}").apply { mkdirs() }
         try {
+            // Spotify: its audio is encrypted, so find the same song on YouTube by title and artist.
+            val song = if (SpotifyLink.isSpotify(url)) spotifySong(url) ?: throw ImportException(ImportError.DOWNLOAD) else null
+            // Fast route for TikTok: the sound straight from the post page (also photo posts).
+            if (TikTokPage.isTikTok(url)) fromTikTokPage(url, dir)?.let { return@withContext it }
+            val target = song?.let(SpotifyLink::searchQuery) ?: url
             val output = try {
                 ensureDownloaderReady()
-                val request = YoutubeDLRequest(url)
-                    .addOption("--no-playlist")
-                    .addOption("--playlist-items", "1") // a TikTok sound page is a list of videos: take one
-                    .addOption("-f", "ba[ext=m4a]/ba/b")
-                    .addOption("--max-filesize", "50M")
-                    .addOption("-o", "${dir.absolutePath}/audio.%(ext)s")
-                    .addOption("--no-simulate")
-                    .addOption("--print", "after_move:%(title)s")
-                    .addOption("--print", "after_move:%(uploader,creator,channel)s")
-                    .addOption("--print", "after_move:%(track)s")
-                    .addOption("--print", "after_move:%(artist,artists)s")
-                    .addOption("--print", "after_move:%(thumbnail)s")
-                YoutubeDL.getInstance().execute(request).out
+                try {
+                    download(target, dir)
+                } catch (e: Exception) {
+                    if (e.message.orEmpty().contains("Unsupported URL")) throw e // an update won't help
+                    // TikTok changes often; an outdated yt-dlp is the usual cause. Update once and retry.
+                    Log.w(TAG, "Download failed, updating yt-dlp and retrying", e)
+                    dir.listFiles()?.forEach { it.delete() }
+                    updateDownloader()
+                    download(target, dir)
+                }
             } catch (e: Exception) {
                 Log.e(TAG, "Download failed for a shared link", e)
                 throw ImportException(ImportError.DOWNLOAD)
@@ -104,8 +110,8 @@ class SoundRepository(
                 ?: throw ImportException(ImportError.DOWNLOAD) // e.g. skipped by --max-filesize
             val lines = output.lines().map { it.trim() }
             val field = { i: Int -> lines.getOrNull(i)?.takeIf { it.isNotBlank() && it != "NA" } }
-            val title = field(0)
-            val maker = field(1)
+            val title = song?.title ?: field(0)
+            val maker = song?.artist ?: field(1)
             val id = addFile(
                 file,
                 isVideo = file.extension.lowercase() in setOf("mp4", "mov"),
@@ -113,14 +119,142 @@ class SoundRepository(
                 name = title?.take(MAX_NAME_LENGTH),
                 source = SoundSource.LINK,
                 maker = maker,
-                songTitle = field(2),
-                songArtist = field(3),
+                songTitle = song?.title ?: field(2),
+                songArtist = song?.artist ?: field(3),
             )
-            field(4)?.takeIf { it.startsWith("https://") }?.let { saveCover(id, it) }
+            (song?.coverUrl ?: field(4))?.takeIf { it.startsWith("https://") }?.let { saveCover(id, it) }
             id
         } finally {
             dir.deleteRecursively()
         }
+    }
+
+    /** Title and artist of a shared Spotify track (short links are opened first). Null when unknown. */
+    private fun spotifySong(url: String): SpotifySong? = try {
+        val id = SpotifyLink.trackId(url) ?: run {
+            val conn = open(url, desktop = true)
+            try {
+                conn.inputStream.use { it.readBytes() } // follows the redirect to the track page
+                SpotifyLink.trackId(conn.url.toString())
+            } finally {
+                conn.disconnect()
+            }
+        }
+        id?.let { SpotifyLink.parseEmbed(get(SpotifyLink.embedUrl(it), desktop = true).use { s -> s.readBytes().toString(Charsets.UTF_8) }) }
+            .also { if (it == null) Log.w(TAG, "No song data for Spotify link (track id: $id)") }
+    } catch (e: Exception) {
+        Log.w(TAG, "Could not read the Spotify page", e)
+        null
+    }
+
+    /**
+     * Saves the sound (its trimmed part) as a WAV file in Music/Wavo, so other apps can use it.
+     * Returns the file name.
+     */
+    suspend fun exportWav(sound: SoundEntity): String = withContext(Dispatchers.Default) {
+        val raw = AudioDecoder.decode(File(sound.bestandspad))
+        val frame = raw.channels * 2
+        val toByte = { ms: Long -> ((ms * raw.sampleRate / 1000) * frame).coerceIn(0L, raw.bytes.size.toLong()).toInt() }
+        val start = toByte(sound.trimStartMs)
+        val end = toByte(sound.trimEndMs).let { if (it <= start) raw.bytes.size else it }
+        val name = sound.naam.replace(Regex("""[\\/:*?"<>|]"""), "_").take(MAX_NAME_LENGTH) + ".wav"
+        val write = { out: java.io.OutputStream -> WavWriter.write(out, raw.bytes, start, end - start, raw.channels, raw.sampleRate) }
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            val values = android.content.ContentValues().apply {
+                put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name)
+                put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "audio/wav")
+                put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Music/Wavo")
+            }
+            val resolver = context.contentResolver
+            val uri = resolver.insert(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
+                ?: throw java.io.IOException("MediaStore refused the file")
+            try {
+                resolver.openOutputStream(uri)!!.use(write)
+            } catch (e: Exception) {
+                resolver.delete(uri, null, null)
+                throw e
+            }
+        } else {
+            // shortcut: Android 7 and older get the app's own Music folder (no storage permission); upgrade if anyone asks.
+            val dirOut = context.getExternalFilesDir(android.os.Environment.DIRECTORY_MUSIC) ?: context.filesDir
+            File(dirOut, name).outputStream().use(write)
+        }
+        name
+    }
+
+    /** Imports the sound of a TikTok post via its web page, or returns null so yt-dlp can try. */
+    private suspend fun fromTikTokPage(url: String, dir: File): Long? {
+        val (file, sound) = try {
+            val html = get(url).use { it.readBytes().toString(Charsets.UTF_8) }
+            val sound = TikTokPage.parseSound(html) ?: return null.also { Log.w(TAG, "No sound data in the TikTok page") }
+            val conn = open(sound.audioUrl)
+            val ext = if (conn.contentType.orEmpty().contains("mp4")) "m4a" else "mp3"
+            val file = File(dir, "audio.$ext")
+            try {
+                if (conn.responseCode !in 200..299) return null
+                conn.inputStream.use { input -> file.outputStream().use { input.copyTo(it) } }
+            } finally {
+                conn.disconnect()
+            }
+            if (file.length() == 0L) return null
+            file to sound
+        } catch (e: Exception) {
+            Log.w(TAG, "TikTok page route failed, trying yt-dlp", e)
+            return null
+        }
+        val id = addFile(
+            file,
+            isVideo = false,
+            extension = file.extension,
+            name = sound.title?.take(MAX_NAME_LENGTH),
+            source = SoundSource.LINK,
+            maker = sound.author,
+            songTitle = sound.title.takeUnless { sound.original },
+            songArtist = sound.author.takeUnless { sound.original },
+        )
+        sound.coverUrl?.let { saveCover(id, it) }
+        return id
+    }
+
+    private fun open(url: String, desktop: Boolean = false) = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
+        connectTimeout = 10_000
+        readTimeout = 20_000
+        // TikTok gives a phone browser the post data (also for photo posts); Spotify sends a phone to its
+        // app instead of the page, so it gets a desktop browser.
+        setRequestProperty(
+            "User-Agent",
+            if (desktop) "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+            else "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36",
+        )
+        setRequestProperty("Referer", "https://www.tiktok.com/")
+        setRequestProperty("Accept-Language", "en-US,en;q=0.9")
+    }
+
+    private fun get(url: String, desktop: Boolean = false): java.io.InputStream {
+        val conn = open(url, desktop)
+        if (conn.responseCode !in 200..299) throw java.io.IOException("HTTP ${conn.responseCode}")
+        return conn.inputStream
+    }
+
+    private fun download(url: String, dir: File): String {
+        val request = YoutubeDLRequest(url)
+            .addOption("--no-playlist")
+            .addOption("--lazy-playlist") // a TikTok sound page is a list of videos: don't fetch it all first
+            .addOption("--playlist-items", "1")
+            // Audio only where the site has it (YouTube); TikTok has none: then the smallest video with sound.
+            .addOption("-f", "ba[ext=m4a]/ba/w")
+            .addOption("--max-filesize", "50M")
+            .addOption("--extractor-retries", "3")
+            .addOption("--retries", "3")
+            .addOption("--socket-timeout", "15")
+            .addOption("-o", "${dir.absolutePath}/audio.%(ext)s")
+            .addOption("--no-simulate")
+            .addOption("--print", "after_move:%(title)s")
+            .addOption("--print", "after_move:%(uploader,creator,channel)s")
+            .addOption("--print", "after_move:%(track)s")
+            .addOption("--print", "after_move:%(artist,artists)s")
+            .addOption("--print", "after_move:%(thumbnail)s")
+        return YoutubeDL.getInstance().execute(request).out
     }
 
     /** Stores the video's cover picture as the sound's picture. Optional: a failure only leaves the drawn cover. */

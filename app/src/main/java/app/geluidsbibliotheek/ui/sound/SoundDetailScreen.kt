@@ -320,6 +320,7 @@ fun SoundDetailScreen(
                 modifier = Modifier.fillMaxWidth().height(48.dp),
             ) { Text(stringResource(R.string.detail_restore_original)) }
             Text(stringResource(R.string.detail_original_note), style = MaterialTheme.typography.bodySmall)
+            app.geluidsbibliotheek.ui.SaveWavButton(container, current)
 
             // Playlists
             // Playlists: one clear button that opens a sheet with big rows.

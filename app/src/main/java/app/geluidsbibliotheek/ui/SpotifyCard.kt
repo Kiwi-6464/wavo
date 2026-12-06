@@ -51,6 +51,7 @@ private sealed interface Lookup {
     data object Searching : Lookup
     data object NoResult : Lookup
     data object Error : Lookup
+    data object NeedsPremium : Lookup
     data class Found(val track: SpotifyTrack) : Lookup
 }
 
@@ -78,11 +79,13 @@ fun SpotifyCard(container: AppContainer, sound: SoundEntity, modifier: Modifier 
         lookup = Lookup.Searching
         lookup = try {
             val title = sound.liedTitel!!
-            val track = spotify.searchTrack(SpotifyMatch.query(title, sound.liedArtiest))
-            if (track != null && SpotifyMatch.isSimilar(title, sound.liedArtiest, track.title, track.artists)) Lookup.Found(track)
-            else Lookup.NoResult
+            SpotifyMatch.queries(title, sound.liedArtiest).firstNotNullOfOrNull { q ->
+                spotify.searchTrack(q)?.takeIf { SpotifyMatch.isSimilar(title, sound.liedArtiest, it.title, it.artists) }
+            }?.let { Lookup.Found(it) } ?: Lookup.NoResult
         } catch (e: Exception) {
-            Lookup.Error
+            android.util.Log.e("GB.Spotify", "Spotify search failed", e)
+            // Spotify only serves search and playlists to apps whose owner has Premium.
+            if ((e as? app.geluidsbibliotheek.data.SpotifyException)?.code == 403) Lookup.NeedsPremium else Lookup.Error
         }
     }
 
@@ -110,8 +113,15 @@ fun SpotifyCard(container: AppContainer, sound: SoundEntity, modifier: Modifier 
                     CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                     Text(stringResource(R.string.spotify_searching), modifier = Modifier.padding(start = 10.dp).then(live))
                 }
-                Lookup.NoResult -> Text(stringResource(R.string.spotify_no_results), style = MaterialTheme.typography.bodyLarge, modifier = live)
-                Lookup.Error -> Text(stringResource(R.string.spotify_error), style = MaterialTheme.typography.bodyMedium, modifier = live)
+                Lookup.NoResult, Lookup.Error, Lookup.NeedsPremium -> {
+                    val text = when (l) {
+                        Lookup.NoResult -> R.string.spotify_no_results
+                        Lookup.NeedsPremium -> R.string.spotify_needs_premium
+                        else -> R.string.spotify_error
+                    }
+                    Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, modifier = live)
+                    OpenInSpotifyButton(listOfNotNull(sound.liedTitel, sound.liedArtiest).joinToString(" "))
+                }
                 is Lookup.Found -> {
                     Column(modifier = live) {
                         Text(stringResource(R.string.spotify_found), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -174,4 +184,24 @@ fun SpotifyCard(container: AppContainer, sound: SoundEntity, modifier: Modifier 
             }
         }
     }
+}
+
+/** Opens Spotify's search for the song in the Spotify app (no Premium or API needed). */
+@Composable
+private fun OpenInSpotifyButton(query: String) {
+    val context = LocalContext.current
+    OutlinedButton(
+        onClick = {
+            val app = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("spotify:search:" + android.net.Uri.encode(query)))
+            try {
+                context.startActivity(app.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: android.content.ActivityNotFoundException) {
+                context.startActivity(
+                    android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://open.spotify.com/search/" + android.net.Uri.encode(query)))
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }
+        },
+        modifier = Modifier.fillMaxWidth().height(48.dp),
+    ) { Text(stringResource(R.string.spotify_open_search)) }
 }

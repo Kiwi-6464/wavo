@@ -26,8 +26,19 @@ class SpotifyMatchTest {
     @Test
     fun different_song_or_artist_does_not_match() {
         assertFalse(SpotifyMatch.isSimilar("Espresso", "Sabrina Carpenter", "Please Please Please", listOf("Sabrina Carpenter")))
-        assertFalse(SpotifyMatch.isSimilar("Espresso", "Sabrina Carpenter", "Espresso", listOf("Some Cover Band")))
+        assertFalse(SpotifyMatch.isSimilar("Espresso Remix Edit", "Sabrina Carpenter", "Espresso", listOf("Some Cover Band")))
         assertFalse(SpotifyMatch.isSimilar("a", null, "abc", listOf("x")))
+    }
+
+    @Test
+    fun same_title_matches_even_when_tiktok_artist_is_off() {
+        assertTrue(SpotifyMatch.isSimilar("Espresso", "sabrinacarpenterfan", "Espresso", listOf("Sabrina Carpenter")))
+    }
+
+    @Test
+    fun fallback_query_is_plain_text() {
+        assertEquals(listOf("track:espresso artist:sabrina carpenter", "espresso sabrina carpenter"), SpotifyMatch.queries("Espresso", "Sabrina Carpenter"))
+        assertEquals(listOf("track:espresso", "espresso"), SpotifyMatch.queries("Espresso", null))
     }
 
     @Test

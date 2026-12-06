@@ -159,7 +159,12 @@ fun LibraryScreen(
                         onPlay = container::togglePlay,
                         onClose = { sheetOpen = false },
                         onAnother = importJob::reset,
-                        below = { app.geluidsbibliotheek.ui.SpotifyCard(container, it) },
+                        below = {
+                            androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+                                app.geluidsbibliotheek.ui.SaveWavButton(container, it)
+                                app.geluidsbibliotheek.ui.SpotifyCard(container, it)
+                            }
+                        },
                     )
                 }
             }

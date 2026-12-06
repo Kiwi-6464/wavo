@@ -213,13 +213,19 @@
     <string name="spotify_status_not_connected">Not connected</string>
     <string name="spotify_settings_explain">Create a free app on developer.spotify.com, set %1$s as its Redirect URI and paste its Client ID here.</string>
     <string name="cd_more_options">More options for %1$s</string>
-    <string name="spotify_settings_intro">Connect your Spotify account: you go to the Spotify site, tap Agree and come straight back. Then Wavo can add shared songs to your Spotify playlists.</string>
+    <string name="spotify_settings_intro">Connect your Spotify account: Wavo opens the Spotify app (where you are already logged in), you tap Agree and come straight back. Then Wavo can add shared songs to your Spotify playlists.</string>
     <string name="spotify_change_app">Change Spotify app</string>
     <string name="spotify_setup_title">Connect Spotify</string>
     <string name="spotify_setup_why">Spotify only lets registered apps connect an account. Wavo has no Spotify app of its own yet, so you create one once yourself. It is free and takes about a minute. After that, connecting is simply: button, Agree, done.</string>
-    <string name="spotify_setup_step1">1. Create an app on the Spotify site (any name and description, tick Web API)</string>
+    <string name="spotify_setup_step1">1. Create an app on the Spotify site (any name and description, tick Web API and Android)</string>
     <string name="spotify_setup_open">Open Spotify for Developers</string>
     <string name="spotify_setup_step2">2. Tap below to copy the Redirect URI and paste it under Redirect URIs</string>
+    <string name="spotify_setup_android">Under Android packages, paste this package name and SHA1 (tap to copy), so connecting through the Spotify app works</string>
     <string name="spotify_setup_step3">3. Copy your app’s Client ID and paste it here</string>
     <string name="spotify_setup_continue">Continue to Spotify</string>
+    <string name="wav_save">Save as WAV</string>
+    <string name="wav_saved">Saved to Music/Wavo: %1$s</string>
+    <string name="wav_failed">Could not save as WAV</string>
+    <string name="spotify_needs_premium">Spotify only allows automatic search and adding when the owner of the Spotify app has Premium. Open the song in Spotify and add it there.</string>
+    <string name="spotify_open_search">Open in Spotify</string>
 </resources>

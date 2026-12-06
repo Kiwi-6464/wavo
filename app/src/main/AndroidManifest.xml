@@ -54,13 +54,10 @@
             </intent-filter>
         </activity>
 
-        <!-- Spotify sends the person back here after logging in (the redirect URI set on developer.spotify.com). -->
+        <!-- Spotify's auth library receives the redirect after a browser login (no Spotify app installed). -->
         <activity
-            android:name=".SpotifyCallbackActivity"
-            android:exported="true"
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            android:name="com.spotify.sdk.android.auth.browser.RedirectUriReceiverActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

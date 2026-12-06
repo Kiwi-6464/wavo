@@ -15,14 +15,19 @@ class Pcm(val samples: ShortArray, val sampleRate: Int) {
 }
 
 /**
- * Decodes the first audio track of a file to mono PCM. Used for waveforms and silence detection.
+ * Decodes the first audio track of a file to PCM. Used for waveforms, silence detection and WAV export.
  * Call this from Dispatchers.Default, never from the main thread.
  */
 object AudioDecoder {
     private const val TAG = "GB.AudioDecoder"
     private const val TIMEOUT_US = 10_000L
 
-    fun decodeMono(file: File): Pcm {
+    fun decodeMono(file: File): Pcm = decode(file).let { toMono(it.bytes, it.channels, it.sampleRate) }
+
+    /** Interleaved 16-bit little-endian PCM with its channel count and sample rate. */
+    class Raw(val bytes: ByteArray, val channels: Int, val sampleRate: Int)
+
+    fun decode(file: File): Raw {
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
         try {
@@ -81,7 +86,7 @@ object AudioDecoder {
                     }
                 }
             }
-            return toMono(pcmBytes.toByteArray(), channels, sampleRate)
+            return Raw(pcmBytes.toByteArray(), channels, sampleRate)
         } catch (e: Exception) {
             Log.e(TAG, "Could not decode ${file.name}", e)
             throw e

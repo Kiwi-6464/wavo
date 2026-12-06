@@ -16,6 +16,8 @@ testExtJunit = "1.2.1"
 testRunner = "1.6.2"
 youtubedl = "0.18.1"
 browser = "1.8.0"
+spotifyAuth = "5.0.0"
+orgJson = "20240303"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -36,6 +38,8 @@ androidx-room-testing = { group = "androidx.room", name = "room-testing", versio
 androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
 androidx-media3-session = { group = "androidx.media3", name = "media3-session", version.ref = "media3" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+org-json = { group = "org.json", name = "json", version.ref = "orgJson" }
+spotify-auth = { group = "com.spotify.android", name = "auth", version.ref = "spotifyAuth" }
 androidx-browser = { group = "androidx.browser", name = "browser", version.ref = "browser" }
 youtubedl-android = { group = "io.github.junkfood02.youtubedl-android", name = "library", version.ref = "youtubedl" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }

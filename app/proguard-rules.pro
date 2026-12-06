@@ -9,3 +9,6 @@
 -dontwarn com.github.luben.**
 -dontwarn org.objectweb.asm.**
 -dontwarn java.beans.**
+
+# Spotify auth library: parcelables and activities passed between apps by intent.
+-keep class com.spotify.sdk.android.auth.** { *; }

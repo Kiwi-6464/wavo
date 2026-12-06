@@ -1,5 +1,6 @@
 package app.geluidsbibliotheek.ui.importing
 
+import kotlinx.coroutines.flow.first
 import android.content.Context
 import android.net.Uri
 import android.util.Log
@@ -326,5 +327,9 @@ private fun Problem(text: String, onClose: () -> Unit, onAnother: (() -> Unit)?)
 fun AppContainer.togglePlay(sound: SoundEntity) {
     val now = player.state.value
     if (now.soundId == sound.id && now.hasItem) player.togglePlayPause()
-    else player.playSound(sound, loop = false, pauseMs = 0L)
+    else scope.launch {
+        // Use the "repeat by default" setting, like the sound's own screen does.
+        val s = settings.settings.first()
+        player.playSound(sound, loop = s.loopDefault, pauseMs = s.loopPauseMs)
+    }
 }

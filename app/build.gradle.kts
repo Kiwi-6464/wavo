@@ -13,8 +13,8 @@ android {
         applicationId = "app.geluidsbibliotheek"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // yt-dlp ships Python per ABI (about 20 MB each): phones only, so the APK stays small.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
@@ -80,8 +80,10 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.youtubedl.android)
     implementation(libs.androidx.browser)
+    implementation(libs.spotify.auth)
 
     testImplementation(libs.junit)
+    testImplementation(libs.org.json) // Android's org.json is a stub in plain unit tests
 
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)

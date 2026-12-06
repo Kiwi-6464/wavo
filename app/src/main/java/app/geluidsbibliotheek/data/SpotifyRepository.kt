@@ -1,12 +1,12 @@
 package app.geluidsbibliotheek.data
 
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import android.util.Base64
 import android.util.Log
-import androidx.browser.customtabs.CustomTabsIntent
 import app.geluidsbibliotheek.BuildConfig
+import com.spotify.sdk.android.auth.AuthorizationRequest
+import com.spotify.sdk.android.auth.AuthorizationResponse
+import com.spotify.sdk.android.auth.PKCEInformation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,7 +24,7 @@ data class SpotifyTrack(val uri: String, val title: String, val artists: List<St
 data class SpotifyPlaylist(val id: String, val name: String)
 
 /**
- * Talks to the Spotify Web API for one person: log in (Authorization Code with PKCE, so no secret
+ * Talks to the Spotify Web API for one person: log in (through the Spotify app, PKCE, so no secret
  * lives in the app), search a song, list their playlists and add a song to one.
  * The Client ID comes from the person's own app on developer.spotify.com and is set in Settings.
  */
@@ -48,48 +48,51 @@ class SpotifyRepository(private val context: Context) {
     }
 
     /**
-     * Opens Spotify's own "allow Wavo to ..." page in an in-app browser tab. After "Agree", Spotify
-     * sends the person back to wavo://spotify-callback and [finishLogin] fetches the tokens.
+     * The login request for Spotify's auth library. With the Spotify app installed it switches to the
+     * app, where the person is already logged in, and asks "Allow Wavo?". Without the app it falls
+     * back to the consent page in a browser tab. The library exchanges the code itself (PKCE).
      */
-    fun startLogin(activityContext: Context): Boolean {
-        val id = _clientId.value.ifBlank { return false }
+    fun loginRequest(): AuthorizationRequest? {
+        val id = _clientId.value.ifBlank { return null }
+        // Our own PKCE pair: without it Spotify returns a code that cannot be exchanged without a secret.
         val verifier = randomString()
-        prefs.edit().putString(KEY_VERIFIER, verifier).apply()
+        prefs.edit().putString(KEY_VERIFIER, verifier).commit()
         val challenge = Base64.encodeToString(
             MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray()),
             Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP,
         )
-        val uri = Uri.parse("https://accounts.spotify.com/authorize").buildUpon()
-            .appendQueryParameter("client_id", id)
-            .appendQueryParameter("response_type", "code")
-            .appendQueryParameter("redirect_uri", REDIRECT_URI)
-            .appendQueryParameter("code_challenge_method", "S256")
-            .appendQueryParameter("code_challenge", challenge)
-            .appendQueryParameter("scope", SCOPES)
-            .appendQueryParameter("show_dialog", "true") // always show the consent page, also after a disconnect
+        return AuthorizationRequest.Builder(id, AuthorizationResponse.Type.CODE, REDIRECT_URI)
+            .setScopes(SCOPES.split(" ").toTypedArray())
+            .setPkceInformation(PKCEInformation.sha256(verifier, challenge))
             .build()
-        try {
-            CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(activityContext, uri)
-        } catch (e: Exception) {
-            // No browser with Custom Tabs support: a normal browser works the same way.
-            activityContext.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }
-        return true
     }
 
-    /** Handles wavo://spotify-callback?code=... Returns true when the person is now connected. */
-    suspend fun finishLogin(callback: Uri): Boolean = withContext(Dispatchers.IO) {
-        val code = callback.getQueryParameter("code") ?: return@withContext false
-        val verifier = prefs.getString(KEY_VERIFIER, null) ?: return@withContext false
+    /** Stores the tokens from the auth library, exchanging the code ourselves when it did not. */
+    suspend fun finishLogin(response: AuthorizationResponse): Boolean = withContext(Dispatchers.IO) {
         try {
-            val json = tokenRequest(
-                "grant_type" to "authorization_code",
-                "code" to code,
-                "redirect_uri" to REDIRECT_URI,
-                "client_id" to _clientId.value,
-                "code_verifier" to verifier,
-            )
-            saveTokens(json)
+            if (!response.accessToken.isNullOrEmpty() && !response.refreshToken.isNullOrEmpty()) {
+                prefs.edit()
+                    .putString(KEY_ACCESS, response.accessToken)
+                    .putString(KEY_REFRESH, response.refreshToken)
+                    .putLong(KEY_EXPIRES, System.currentTimeMillis() + response.expiresIn.coerceAtLeast(60) * 1000L)
+                    .commit()
+            } else {
+                val code = response.code
+                val verifier = prefs.getString(KEY_VERIFIER, null)
+                if (code.isNullOrEmpty() || verifier == null) {
+                    Log.e(TAG, "Spotify login failed: ${response.type} ${response.error}")
+                    return@withContext false
+                }
+                saveTokens(
+                    tokenRequest(
+                        "grant_type" to "authorization_code",
+                        "code" to code,
+                        "redirect_uri" to REDIRECT_URI,
+                        "client_id" to _clientId.value,
+                        "code_verifier" to verifier,
+                    ),
+                )
+            }
             prefs.edit().remove(KEY_VERIFIER).apply()
             _connected.value = true
             true
@@ -97,6 +100,11 @@ class SpotifyRepository(private val context: Context) {
             Log.e(TAG, "Spotify login failed", e)
             false
         }
+    }
+
+    private fun randomString(): String {
+        val bytes = ByteArray(64).also { SecureRandom().nextBytes(it) }
+        return Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
     }
 
     fun disconnect() {
@@ -154,7 +162,11 @@ class SpotifyRepository(private val context: Context) {
         try {
             val code = conn.responseCode
             if (code == 401) disconnect()
-            if (code !in 200..299) throw SpotifyException(code)
+            if (code !in 200..299) {
+                val reason = conn.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                Log.e(TAG, "Spotify API $method ${url.substringBefore('?')} -> $code $reason")
+                throw SpotifyException(code)
+            }
             val text = conn.inputStream.bufferedReader().use { it.readText() }
             return if (text.isBlank()) JSONObject() else JSONObject(text)
         } finally {
@@ -203,11 +215,6 @@ class SpotifyRepository(private val context: Context) {
         // Spotify may or may not send a new refresh token; keep the old one otherwise.
         json.optString("refresh_token").takeIf { it.isNotEmpty() }?.let { editor.putString(KEY_REFRESH, it) }
         editor.commit() // synchronous: the next request right after reads these values
-    }
-
-    private fun randomString(): String {
-        val bytes = ByteArray(64).also { SecureRandom().nextBytes(it) }
-        return Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
     }
 
     companion object {

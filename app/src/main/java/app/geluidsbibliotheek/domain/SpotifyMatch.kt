@@ -20,8 +20,12 @@ object SpotifyMatch {
     fun query(title: String, artist: String?): String =
         if (artist.isNullOrBlank()) "track:${clean(title)}" else "track:${clean(title)} artist:${firstArtist(artist)}"
 
+    /** Searches to try in order: the exact field search first, then a plain one that tolerates odd TikTok names. */
+    fun queries(title: String, artist: String?): List<String> =
+        listOf(query(title, artist), listOfNotNull(clean(title), artist?.let(::firstArtist)).joinToString(" ")).distinct()
+
     /**
-     * True when the found song has (nearly) the same title and, if we know the artist, a matching
+     * True when the found song has the same title, or a near title plus (if we know it) a matching
      * artist. "(sped up)", "[Remix]", "feat. X" and punctuation are ignored.
      */
     fun isSimilar(wantedTitle: String, wantedArtist: String?, foundTitle: String, foundArtists: List<String>): Boolean {
@@ -29,7 +33,7 @@ object SpotifyMatch {
         val b = normalize(foundTitle)
         if (a.length < 2 || b.length < 2) return false
         if (!(a.contains(b) || b.contains(a))) return false
-        if (wantedArtist.isNullOrBlank()) return true
+        if (wantedArtist.isNullOrBlank() || a == b) return true // same title: TikTok's artist name is often off
         val wanted = splitArtists(wantedArtist).map(::normalize).filter { it.isNotEmpty() }
         val found = foundArtists.map(::normalize).filter { it.isNotEmpty() }
         return wanted.any { w -> found.any { f -> f.contains(w) || w.contains(f) } }
