@@ -191,7 +191,8 @@ private object CoverCache {
 fun SoundCover(id: Long, size: Dp, modifier: Modifier = Modifier, rounded: Boolean = true) {
     val context = LocalContext.current
     val picture by produceState(CoverCache.get(context, id), id) {
-        if (value == null) value = withContext(Dispatchers.IO) { CoverCache.load(context, id) }
+        // Always reload for a new id: keeping the old value showed the previous song's cover.
+        value = CoverCache.get(context, id) ?: withContext(Dispatchers.IO) { CoverCache.load(context, id) }
     }
     Box(
         modifier = modifier

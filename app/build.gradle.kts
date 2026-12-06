@@ -13,14 +13,11 @@ android {
         applicationId = "app.geluidsbibliotheek"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // yt-dlp ships Python per ABI (about 20 MB each): phones only, so the APK stays small.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
-        // Client ID of the Spotify app made for Wavo on developer.spotify.com. Set wavo.spotifyClientId in
-        // gradle.properties so people only tap "Connect"; empty means it is typed in Settings instead.
-        buildConfigField("String", "SPOTIFY_CLIENT_ID", "\"${project.findProperty("wavo.spotifyClientId") ?: ""}\"")
     }
 
     // yt-dlp runs Python from the extracted native library folder.
@@ -80,7 +77,6 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.youtubedl.android)
     implementation(libs.androidx.browser)
-    implementation(libs.spotify.auth)
 
     testImplementation(libs.junit)
     testImplementation(libs.org.json) // Android's org.json is a stub in plain unit tests

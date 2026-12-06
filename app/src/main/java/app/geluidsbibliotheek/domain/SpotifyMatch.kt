@@ -8,7 +8,8 @@ object SpotifyMatch {
     /** TikTok's names for a sound someone recorded themselves; those are never on Spotify. */
     private val originalSound = listOf(
         "original sound", "origineel geluid", "originele audio", "sonido original", "son original",
-        "som original", "suono originale", "originalton", "original audio",
+        "som original", "suono originale", "originalton", "original audio", "suara asli", "orijinal ses",
+        "оригинальный звук", "dźwięk oryginalny", "الصوت الأصلي", "オリジナル楽曲", "오리지널 사운드", "原声", "nguyên âm",
     )
 
     fun shouldSearch(title: String?): Boolean {
@@ -16,24 +17,38 @@ object SpotifyMatch {
         return t.isNotEmpty() && originalSound.none { t.contains(it) }
     }
 
-    /** Spotify search text for a song. */
-    fun query(title: String, artist: String?): String =
-        if (artist.isNullOrBlank()) "track:${clean(title)}" else "track:${clean(title)} artist:${firstArtist(artist)}"
+    /**
+     * Searches for Deezer's free search API: the exact field search first, then plain text. Titles keep
+     * their punctuation ("M.I.N.D."): Deezer finds nothing for "m i n d".
+     */
+    fun deezerQueries(title: String, artist: String?): List<String> {
+        val t = searchText(title)
+        val a = artist?.let { searchText(splitArtists(it).first()) }?.ifBlank { null }
+        return listOf(
+            if (a == null) "track:\"$t\"" else "artist:\"$a\" track:\"$t\"",
+            listOfNotNull(t, a).joinToString(" "),
+        ).distinct()
+    }
 
-    /** Searches to try in order: the exact field search first, then a plain one that tolerates odd TikTok names. */
-    fun queries(title: String, artist: String?): List<String> =
-        listOf(query(title, artist), listOfNotNull(clean(title), artist?.let(::firstArtist)).joinToString(" ")).distinct()
+    /** The name without "(sped up)", "[Remix]" or "feat. X", punctuation kept. */
+    private fun searchText(s: String): String = s
+        .replace(Regex("""[(\[].*?[)\]]"""), " ")
+        .replace(Regex("""\b(feat|ft|featuring)\b.*""", RegexOption.IGNORE_CASE), " ")
+        .replace("\"", " ")
+        .trim()
+        .replace(Regex("""\s+"""), " ")
+        .ifBlank { s.trim() }
 
     /**
-     * True when the found song has the same title, or a near title plus (if we know it) a matching
-     * artist. "(sped up)", "[Remix]", "feat. X" and punctuation are ignored.
+     * True when the found song has (nearly) the same title and, if we know the artist, a matching
+     * artist. A title alone is not enough: that suggested random songs with the same name. "(sped up)", "[Remix]", "feat. X" and punctuation are ignored.
      */
     fun isSimilar(wantedTitle: String, wantedArtist: String?, foundTitle: String, foundArtists: List<String>): Boolean {
         val a = normalize(wantedTitle)
         val b = normalize(foundTitle)
         if (a.length < 2 || b.length < 2) return false
         if (!(a.contains(b) || b.contains(a))) return false
-        if (wantedArtist.isNullOrBlank() || a == b) return true // same title: TikTok's artist name is often off
+        if (wantedArtist.isNullOrBlank()) return true
         val wanted = splitArtists(wantedArtist).map(::normalize).filter { it.isNotEmpty() }
         val found = foundArtists.map(::normalize).filter { it.isNotEmpty() }
         return wanted.any { w -> found.any { f -> f.contains(w) || w.contains(f) } }

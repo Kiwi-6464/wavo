@@ -226,6 +226,30 @@
     <string name="wav_save">Save as WAV</string>
     <string name="wav_saved">Saved to Music/Wavo: %1$s</string>
     <string name="wav_failed">Could not save as WAV</string>
-    <string name="spotify_needs_premium">Spotify only allows automatic search and adding when the owner of the Spotify app has Premium. Open the song in Spotify and add it there.</string>
     <string name="spotify_open_search">Open in Spotify</string>
+    <string name="spotify_add_in_app">In Spotify, tap + to add it to a playlist.</string>
+    <string name="picker_selected">%1$d of %2$d selected</string>
+    <string name="picker_all">All</string>
+    <string name="picker_none">None</string>
+    <string name="picker_limit">Spotify shows at most 100 songs of this list here.</string>
+    <string name="batch_starting">Starting…</string>
+    <string name="batch_channel">Importing playlist</string>
+    <string name="batch_progress">%1$d of %2$d: %3$s</string>
+    <string name="batch_done">Added %1$d of %2$d songs to “%3$s”</string>
+    <string name="batch_blocked">Stopped after %1$d of %2$d songs for “%3$s”: YouTube is blocking for a while. Try the rest later.</string>
+    <string name="batch_started_title">Adding songs</string>
+    <string name="batch_started_body">Wavo is adding %1$d songs to the new playlist “%2$s”. This keeps going in the background; you can see the progress in your notifications.</string>
+    <string name="lyrics_title">Lyrics</string>
+    <string name="lyrics_loading">Looking for lyrics…</string>
+    <string name="lyrics_none">No lyrics found</string>
+    <string name="lyrics_more">Show all</string>
+    <string name="lyrics_less">Show less</string>
+    <string name="lyrics_source">Lyrics from LRCLIB</string>
+    <plurals name="picker_add">
+        <item quantity="one">Add %d song</item>
+        <item quantity="other">Add %d songs</item>
+    </plurals>
+    <string name="lyrics_sync_hint">While it plays, tap the line you hear right now and the lyrics follow along.</string>
+    <string name="lyrics_resync">Sync again</string>
+    <string name="lyrics_syncing">Syncing…</string>
 </resources>

@@ -23,7 +23,19 @@ class TikTokPageTest {
         assertEquals("https://p.example/1.jpg", s.coverUrl)
         assertEquals("Espresso", s.title)
         assertEquals("Sabrina Carpenter", s.author)
-        assertFalse(s.original)
+        assertFalse(s.original!!)
+    }
+
+    @Test
+    fun missing_original_flag_is_unknown_and_spotify_link_is_read() {
+        val s = TikTokPage.parseSound(
+            page(
+                """{"music":{"title":"Espresso","authorName":"Sabrina Carpenter","playUrl":"https://m.example/a.mp3",""" +
+                    """"tt2dsp":{"tt_to_dsp_song_infos":[{"platform":1,"song_id":"1739659134"},{"platform":3,"song_id":"2qSkIjg1o9h3YT9RAgYN75"}]}}}""",
+            ),
+        )!!
+        assertNull(s.original)
+        assertEquals("2qSkIjg1o9h3YT9RAgYN75", s.spotifyId)
     }
 
     @Test

@@ -17,12 +17,14 @@ library to their servers. Wavo does none of that. Everything stays on your phone
 
 ## What it does
 
-- **Share a TikTok to Wavo**: it downloads the sound (with the video's cover as its picture) and keeps it offline.
+- **Share a TikTok to Wavo**: it downloads the sound (with the video's cover as its picture) and keeps it offline. Photo posts work too.
+- **Share from Spotify**: a song, a playlist or an album. For playlists you pick which songs to add; they download in the background into a new Wavo playlist. No Spotify account needed.
+- **Synced lyrics**: lyrics scroll along with the music, like on Spotify, also for a TikTok clip of a song.
+- **Save as WAV** to use a sound in other apps.
 - **Paste a link** or pick an audio/video file, or record a sound yourself.
 - **Playlists** with shuffle, repeat, and drag to reorder.
 - **Trim** a sound and remove silence at the end. The original file is never changed.
 - **Background playback** with lock screen and headset controls.
-- **Spotify (optional)**: when a shared sound is a real song, Wavo looks it up and can add it to one of your Spotify playlists.
 - Dutch and English, light and dark theme, built with TalkBack in mind.
 
 ## Install
@@ -39,16 +41,13 @@ gradlew assembleRelease
 
 The APK lands in `app/build/outputs/apk/release/`. Unit tests: `gradlew testDebugUnitTest`.
 
-To build Spotify support in, create an app on [developer.spotify.com](https://developer.spotify.com/dashboard)
-with redirect URI `wavo://spotify-callback` and add `wavo.spotifyClientId=<your client id>` to `gradle.properties`.
-Without it, the app walks the person through this once.
-
 ## How it works
 
 - Kotlin, Jetpack Compose, Room, Media3 (ExoPlayer + MediaSession).
 - Links are downloaded on the phone itself with [yt-dlp](https://github.com/yt-dlp/yt-dlp) through
   [youtubedl-android](https://github.com/JunkFood02/youtubedl-android). No Wavo server exists.
-- Spotify login uses Authorization Code with PKCE, so no secret is stored in the app.
+- Spotify songs are read from Spotify's public pages and downloaded from YouTube Music (Spotify's own audio is encrypted).
+- Lyrics come from [LRCLIB](https://lrclib.net). To sync a clip, Wavo compares its beats with the album version of the song.
 
 ## License
 

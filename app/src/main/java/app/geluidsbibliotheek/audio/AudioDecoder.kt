@@ -24,10 +24,14 @@ object AudioDecoder {
 
     fun decodeMono(file: File): Pcm = decode(file).let { toMono(it.bytes, it.channels, it.sampleRate) }
 
-    /** Interleaved 16-bit little-endian PCM with its channel count and sample rate. */
-    class Raw(val bytes: ByteArray, val channels: Int, val sampleRate: Int)
+    /** Mono PCM of only [lengthMs] from about [startMs]; [Raw.startMs] says where it really starts. */
+    fun decodeMonoWindow(file: File, startMs: Long, lengthMs: Long): Pair<Pcm, Long> =
+        decode(file, startMs, lengthMs).let { toMono(it.bytes, it.channels, it.sampleRate) to it.startMs }
 
-    fun decode(file: File): Raw {
+    /** Interleaved 16-bit little-endian PCM with its channel count and sample rate. */
+    class Raw(val bytes: ByteArray, val channels: Int, val sampleRate: Int, val startMs: Long = 0)
+
+    fun decode(file: File, startMs: Long = 0, lengthMs: Long = Long.MAX_VALUE / 2_000): Raw {
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
         try {
@@ -36,6 +40,9 @@ object AudioDecoder {
                 extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
             } ?: throw IllegalArgumentException("No audio track in ${file.name}")
             extractor.selectTrack(trackIndex)
+            if (startMs > 0) extractor.seekTo(startMs * 1000, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+            val realStartUs = extractor.sampleTime.coerceAtLeast(0L)
+            val endUs = realStartUs + lengthMs * 1000
             val format = extractor.getTrackFormat(trackIndex)
             val mime = format.getString(MediaFormat.KEY_MIME) ?: throw IllegalArgumentException("No MIME type")
 
@@ -56,7 +63,7 @@ object AudioDecoder {
                     if (inputIndex >= 0) {
                         val buffer = decoder.getInputBuffer(inputIndex) ?: continue
                         val size = extractor.readSampleData(buffer, 0)
-                        if (size < 0) {
+                        if (size < 0 || extractor.sampleTime > endUs) {
                             decoder.queueInputBuffer(inputIndex, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                             inputDone = true
                         } else {
@@ -86,7 +93,7 @@ object AudioDecoder {
                     }
                 }
             }
-            return Raw(pcmBytes.toByteArray(), channels, sampleRate)
+            return Raw(pcmBytes.toByteArray(), channels, sampleRate, realStartUs / 1000)
         } catch (e: Exception) {
             Log.e(TAG, "Could not decode ${file.name}", e)
             throw e

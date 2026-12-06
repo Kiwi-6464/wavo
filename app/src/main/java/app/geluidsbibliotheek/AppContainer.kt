@@ -29,7 +29,10 @@ class AppContainer(context: Context) {
     val playlists = PlaylistRepository(database.playlistDao())
     val player = PlayerConnection(context, scope)
     val recorder = Recorder(context)
-    val spotify = SpotifyRepository(context)
+    val spotify = SpotifyRepository()
+    val lyrics = app.geluidsbibliotheek.data.LyricsRepository(context, spotify, sounds)
+    /** Spotify playlists waiting for [app.geluidsbibliotheek.importing.BatchImportService]. */
+    val batch = app.geluidsbibliotheek.importing.BatchQueue()
 
     init {
         // At most once a day, and not while the app is still starting: unpacking Python is heavy.

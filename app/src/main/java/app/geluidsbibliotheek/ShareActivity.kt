@@ -1,6 +1,5 @@
 package app.geluidsbibliotheek
 
-import app.geluidsbibliotheek.ui.SpotifyCard
 
 import android.content.Context
 import android.content.Intent
@@ -109,11 +108,9 @@ class ShareActivity : ComponentActivity() {
                                     startActivity(Intent(this@ShareActivity, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                                     finish()
                                 },
+                                onAddSongs = viewModel::importSongs,
                                 below = {
-                                    androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
-                                        app.geluidsbibliotheek.ui.SaveWavButton(container, it)
-                                        SpotifyCard(container, it)
-                                    }
+                                    app.geluidsbibliotheek.ui.SaveWavButton(container, it)
                                 },
                             )
                         }

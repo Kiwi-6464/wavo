@@ -226,6 +226,30 @@
     <string name="wav_save">Opslaan als WAV</string>
     <string name="wav_saved">Opgeslagen in Muziek/Wavo: %1$s</string>
     <string name="wav_failed">Opslaan als WAV is niet gelukt</string>
-    <string name="spotify_needs_premium">Spotify laat automatisch zoeken en toevoegen alleen toe als de eigenaar van de Spotify-app Premium heeft. Open het nummer in Spotify en voeg het daar toe.</string>
     <string name="spotify_open_search">Open in Spotify</string>
+    <string name="spotify_add_in_app">Tik in Spotify op + om het aan een afspeellijst toe te voegen.</string>
+    <string name="picker_selected">%1$d van %2$d gekozen</string>
+    <string name="picker_all">Alles</string>
+    <string name="picker_none">Niets</string>
+    <string name="picker_limit">Spotify toont hier maximaal 100 nummers van deze lijst.</string>
+    <string name="batch_starting">Bezig met starten…</string>
+    <string name="batch_channel">Afspeellijst importeren</string>
+    <string name="batch_progress">%1$d van %2$d: %3$s</string>
+    <string name="batch_done">%1$d van %2$d nummers toegevoegd aan “%3$s”</string>
+    <string name="batch_blocked">Gestopt na %1$d van %2$d nummers voor “%3$s”: YouTube blokkeert even. Probeer de rest later opnieuw.</string>
+    <string name="batch_started_title">Bezig met toevoegen</string>
+    <string name="batch_started_body">Wavo voegt %1$d nummers toe aan de nieuwe afspeellijst “%2$s”. Dat loopt op de achtergrond verder; de voortgang zie je in je meldingen.</string>
+    <string name="lyrics_title">Songtekst</string>
+    <string name="lyrics_loading">Songtekst zoeken…</string>
+    <string name="lyrics_none">Geen songtekst gevonden</string>
+    <string name="lyrics_more">Toon alles</string>
+    <string name="lyrics_less">Minder tonen</string>
+    <string name="lyrics_source">Songtekst via LRCLIB</string>
+    <plurals name="picker_add">
+        <item quantity="one">Voeg %d nummer toe</item>
+        <item quantity="other">Voeg %d nummers toe</item>
+    </plurals>
+    <string name="lyrics_sync_hint">Tik tijdens het afspelen op de regel die je nu hoort, dan loopt de tekst mee.</string>
+    <string name="lyrics_resync">Opnieuw gelijkzetten</string>
+    <string name="lyrics_syncing">Gelijkzetten…</string>
 </resources>

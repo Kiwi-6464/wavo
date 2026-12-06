@@ -62,6 +62,18 @@ import app.geluidsbibliotheek.data.ImportException
 import app.geluidsbibliotheek.data.SoundEntity
 import app.geluidsbibliotheek.data.SoundSource
 import app.geluidsbibliotheek.domain.ImportRules
+import app.geluidsbibliotheek.domain.SpotifyCollection
+import app.geluidsbibliotheek.domain.SpotifyLink
+import app.geluidsbibliotheek.domain.SpotifySong
+import app.geluidsbibliotheek.importing.BatchJob
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
+import androidx.compose.runtime.remember
+import androidx.compose.ui.semantics.Role
 import app.geluidsbibliotheek.ui.SoundCover
 import app.geluidsbibliotheek.ui.glass
 import app.geluidsbibliotheek.ui.importErrorText
@@ -76,6 +88,9 @@ sealed interface ImportJobState {
     data class Done(val sound: SoundEntity, val count: Int) : ImportJobState
     data class Failed(val error: ImportError) : ImportJobState
     data object NoLink : ImportJobState
+    /** A Spotify playlist or album: the person picks which songs to add. */
+    data class Picking(val collection: SpotifyCollection) : ImportJobState
+    data class BatchStarted(val count: Int, val name: String) : ImportJobState
 }
 
 /**
@@ -99,6 +114,13 @@ class ImportJobViewModel(private val app: Context, private val container: AppCon
         }
         _state.value = ImportJobState.Working(downloading = uris.isEmpty())
         container.scope.launch {
+            // A shared Spotify playlist or album opens the song picker instead of a single download.
+            if (uris.isEmpty() && SpotifyLink.isSpotify(url!!)) {
+                container.sounds.spotifyCollection(url)?.let {
+                    _state.value = ImportJobState.Picking(it)
+                    return@launch
+                }
+            }
             val result = run(uris, url)
             _state.value = result
             if (!visible) {
@@ -110,6 +132,13 @@ class ImportJobViewModel(private val app: Context, private val container: AppCon
                 message?.let { Toast.makeText(app, it, Toast.LENGTH_LONG).show() }
             }
         }
+    }
+
+    /** Downloads the chosen songs in the background into a new Wavo playlist named after the Spotify one. */
+    fun importSongs(collection: SpotifyCollection, songs: List<SpotifySong>) {
+        if (songs.isEmpty()) return
+        container.batch.enqueue(app, BatchJob(collection.name, songs))
+        _state.value = ImportJobState.BatchStarted(songs.size, collection.name)
     }
 
     fun reset() {
@@ -232,6 +261,7 @@ fun ImportStatus(
     onOpenApp: (() -> Unit)? = null,
     /** Extra content under a saved sound, such as the Spotify suggestion. */
     below: @Composable (SoundEntity) -> Unit = {},
+    onAddSongs: (SpotifyCollection, List<SpotifySong>) -> Unit = { _, _ -> },
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         when (state) {
@@ -297,8 +327,78 @@ fun ImportStatus(
             }
             is ImportJobState.Failed -> Problem(stringResource(importErrorText(state.error)), onClose, onAnother)
             ImportJobState.NoLink -> Problem(stringResource(R.string.import_link_only), onClose, onAnother)
+            is ImportJobState.Picking -> SongPicker(state.collection, onAdd = { onAddSongs(state.collection, it) }, onClose = onClose)
+            is ImportJobState.BatchStarted -> {
+                Column(modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+                    Text(stringResource(R.string.batch_started_title), style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        stringResource(R.string.batch_started_body, state.count, state.name),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Button(onClick = onClose, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.share_done)) }
+            }
         }
     }
+}
+
+/** Checkbox list of a Spotify playlist's songs, all ticked; "Add N songs" downloads the ticked ones. */
+@Composable
+private fun SongPicker(collection: SpotifyCollection, onAdd: (List<SpotifySong>) -> Unit, onClose: () -> Unit) {
+    val songs = collection.songs
+    var chosen by remember(collection) { mutableStateOf(songs.indices.toSet()) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // The progress notification needs permission on Android 13+; the download runs either way.
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        onAdd(songs.filterIndexed { i, _ -> i in chosen })
+    }
+    Text(collection.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.picker_selected, chosen.size, songs.size),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = { chosen = if (chosen.size == songs.size) emptySet() else songs.indices.toSet() }) {
+            Text(stringResource(if (chosen.size == songs.size) R.string.picker_none else R.string.picker_all))
+        }
+    }
+    LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
+        itemsIndexed(songs) { i, song ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .toggleable(value = i in chosen, role = Role.Checkbox) { on -> chosen = if (on) chosen + i else chosen - i },
+            ) {
+                Checkbox(checked = i in chosen, onCheckedChange = null)
+                Column(modifier = Modifier.padding(start = 12.dp)) {
+                    Text(song.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    song.artist?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
+    if (songs.size >= 100) {
+        Text(stringResource(R.string.picker_limit), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    Button(
+        onClick = {
+            val needsAsk = android.os.Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(
+                context, android.Manifest.permission.POST_NOTIFICATIONS,
+            ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (needsAsk) askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            else onAdd(songs.filterIndexed { i, _ -> i in chosen })
+        },
+        enabled = chosen.isNotEmpty(),
+        modifier = Modifier.fillMaxWidth().height(52.dp),
+    ) { Text(pluralStringResource(R.plurals.picker_add, chosen.size, chosen.size)) }
+    TextButton(onClick = onClose, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(stringResource(R.string.cancel)) }
 }
 
 @Composable

@@ -26,24 +26,23 @@ class SpotifyMatchTest {
     @Test
     fun different_song_or_artist_does_not_match() {
         assertFalse(SpotifyMatch.isSimilar("Espresso", "Sabrina Carpenter", "Please Please Please", listOf("Sabrina Carpenter")))
-        assertFalse(SpotifyMatch.isSimilar("Espresso Remix Edit", "Sabrina Carpenter", "Espresso", listOf("Some Cover Band")))
+        assertFalse(SpotifyMatch.isSimilar("Espresso", "Sabrina Carpenter", "Espresso", listOf("Some Cover Band")))
+        // An uploader's name as artist must not let any song with that title through.
+        assertFalse(SpotifyMatch.isSimilar("Green Street Hooligans", "'whyarentyouapain 'god", "The Green Street Hooligans", listOf("Formula2beats")))
         assertFalse(SpotifyMatch.isSimilar("a", null, "abc", listOf("x")))
     }
 
     @Test
-    fun same_title_matches_even_when_tiktok_artist_is_off() {
-        assertTrue(SpotifyMatch.isSimilar("Espresso", "sabrinacarpenterfan", "Espresso", listOf("Sabrina Carpenter")))
+    fun deezer_queries_use_quoted_fields_then_plain_text() {
+        assertEquals(
+            listOf("artist:\"Sabrina Carpenter\" track:\"Espresso\"", "Espresso Sabrina Carpenter"),
+            SpotifyMatch.deezerQueries("Espresso (Sped Up)", "Sabrina Carpenter"),
+        )
+        assertEquals(
+            "artist:\"Superorganism\" track:\"Something For Your M.I.N.D.\"",
+            SpotifyMatch.deezerQueries("Something For Your M.I.N.D.", "Superorganism").first(),
+        )
+        assertFalse(SpotifyMatch.shouldSearch("оригинальный звук"))
     }
 
-    @Test
-    fun fallback_query_is_plain_text() {
-        assertEquals(listOf("track:espresso artist:sabrina carpenter", "espresso sabrina carpenter"), SpotifyMatch.queries("Espresso", "Sabrina Carpenter"))
-        assertEquals(listOf("track:espresso", "espresso"), SpotifyMatch.queries("Espresso", null))
-    }
-
-    @Test
-    fun query_uses_title_and_first_artist() {
-        assertEquals("track:die with a smile artist:lady gaga", SpotifyMatch.query("Die With A Smile", "Lady Gaga, Bruno Mars"))
-        assertEquals("track:espresso", SpotifyMatch.query("Espresso (Sped Up)", null))
-    }
 }

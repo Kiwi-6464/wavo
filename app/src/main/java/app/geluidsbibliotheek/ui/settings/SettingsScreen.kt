@@ -47,8 +47,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import app.geluidsbibliotheek.ui.SpotifyChangeAppButton
-import app.geluidsbibliotheek.ui.SpotifyConnectButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -126,9 +124,6 @@ fun SettingsScreen(
                 )
             }
 
-            SectionTitle(stringResource(R.string.spotify))
-            SpotifySettings(container)
-
             SectionTitle(stringResource(R.string.settings_privacy_header))
             Row(
                 modifier = Modifier
@@ -144,28 +139,6 @@ fun SettingsScreen(
             }
             HorizontalDivider()
         }
-    }
-}
-
-/** Connect or disconnect Spotify. */
-@Composable
-private fun SpotifySettings(container: AppContainer) {
-    val spotify = container.spotify
-    val connected by spotify.connected.collectAsStateWithLifecycle()
-    Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.spotify_settings_intro), style = MaterialTheme.typography.bodyMedium)
-        Text(
-            stringResource(if (connected) R.string.spotify_status_connected else R.string.spotify_status_not_connected),
-            style = MaterialTheme.typography.titleSmall,
-        )
-        if (connected) {
-            OutlinedButton(onClick = spotify::disconnect, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                Text(stringResource(R.string.spotify_disconnect))
-            }
-        } else {
-            SpotifyConnectButton(spotify)
-        }
-        SpotifyChangeAppButton(spotify)
     }
 }
 

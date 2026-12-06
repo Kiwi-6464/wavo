@@ -278,6 +278,9 @@ fun SoundDetailScreen(
                 )
             }
 
+            // Lyrics right under the player, scrolling along with the music.
+            app.geluidsbibliotheek.ui.LyricsCard(container, current, playback)
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -346,7 +349,6 @@ fun SoundDetailScreen(
                 }
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
             }
-            current?.let { app.geluidsbibliotheek.ui.SpotifyCard(container, it) }
         }
     }
 

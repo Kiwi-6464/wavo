@@ -29,6 +29,26 @@ class SpotifyLinkTest {
     }
 
     @Test
+    fun reads_playlist_songs() {
+        val html = """<script id="__NEXT_DATA__" type="application/json">{"props":{"pageProps":{"state":{"data":{"entity":""" +
+            """{"type":"playlist","name":"Top Hits","trackList":[{"title":"DtMF","subtitle":"Bad Bunny","uri":"spotify:track:3sK8"},{"title":"","subtitle":"x"},""" +
+            """{"title":"Espresso","subtitle":"Sabrina Carpenter"}]}}}}}}</script>"""
+        val c = SpotifyLink.parseCollection(html)!!
+        assertEquals("Top Hits", c.name)
+        assertEquals(listOf("DtMF", "Espresso"), c.songs.map { it.title })
+        assertEquals("Bad Bunny", c.songs[0].artist)
+        assertNull(c.songs[0].coverUrl)
+        assertEquals("3sK8", c.songs[0].spotifyId)
+    }
+
+    @Test
+    fun finds_playlist_and_album_paths() {
+        assertEquals("playlist/37i9", SpotifyLink.collectionPath("https://open.spotify.com/playlist/37i9?si=x"))
+        assertEquals("album/5r36", SpotifyLink.collectionPath("https://open.spotify.com/intl-nl/album/5r36"))
+        assertNull(SpotifyLink.collectionPath("https://open.spotify.com/track/abc"))
+    }
+
+    @Test
     fun recognises_links() {
         assertTrue(SpotifyLink.isSpotify("https://open.spotify.com/track/abc?si=1"))
         assertTrue(SpotifyLink.isSpotify("https://spotify.link/xyz"))

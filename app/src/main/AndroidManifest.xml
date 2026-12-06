@@ -7,6 +7,7 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
@@ -54,17 +55,11 @@
             </intent-filter>
         </activity>
 
-        <!-- Spotify's auth library receives the redirect after a browser login (no Spotify app installed). -->
-        <activity
-            android:name="com.spotify.sdk.android.auth.browser.RedirectUriReceiverActivity"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="wavo" android:host="spotify-callback" />
-            </intent-filter>
-        </activity>
+        <!-- Downloads the songs of a shared Spotify playlist, with progress in a notification. -->
+        <service
+            android:name=".importing.BatchImportService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <!-- Background playback, lock screen and headset buttons via a MediaSession. -->
         <service

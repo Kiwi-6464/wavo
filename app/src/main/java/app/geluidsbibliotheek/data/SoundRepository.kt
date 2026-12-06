@@ -10,6 +10,7 @@ import app.geluidsbibliotheek.audio.AudioTrackExtractor
 import app.geluidsbibliotheek.audio.WavWriter
 import app.geluidsbibliotheek.domain.ImportRules
 import app.geluidsbibliotheek.domain.SilenceDetector
+import app.geluidsbibliotheek.domain.SpotifyCollection
 import app.geluidsbibliotheek.domain.SpotifyLink
 import app.geluidsbibliotheek.domain.SpotifySong
 import app.geluidsbibliotheek.domain.TikTokPage
@@ -82,25 +83,27 @@ class SoundRepository(
      * Downloads the sound behind a link someone shared (TikTok, Instagram, YouTube, ...) with yt-dlp
      * and adds it to the library like any other file, so it plays offline afterwards.
      */
-    suspend fun importFromLink(url: String): Long = withContext(Dispatchers.IO) {
+    suspend fun importFromLink(url: String, known: SpotifySong? = null): Long = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "download-${UUID.randomUUID()}").apply { mkdirs() }
         try {
             // Spotify: its audio is encrypted, so find the same song on YouTube by title and artist.
-            val song = if (SpotifyLink.isSpotify(url)) spotifySong(url) ?: throw ImportException(ImportError.DOWNLOAD) else null
+            // [known]: a song from a Spotify playlist, already named, so no page has to be read.
+            val song = known ?: if (SpotifyLink.isSpotify(url)) spotifySong(url) ?: throw ImportException(ImportError.DOWNLOAD) else null
             // Fast route for TikTok: the sound straight from the post page (also photo posts).
             if (TikTokPage.isTikTok(url)) fromTikTokPage(url, dir)?.let { return@withContext it }
-            val target = song?.let(SpotifyLink::searchQuery) ?: url
+            // A named song: YouTube Music first (album version), then plain YouTube search.
+            val targets = song?.let { listOf(SpotifyLink.musicSearchUrl(it), SpotifyLink.searchQuery(it)) } ?: listOf(url)
             val output = try {
                 ensureDownloaderReady()
                 try {
-                    download(target, dir)
+                    downloadFirst(targets, dir)
                 } catch (e: Exception) {
                     if (e.message.orEmpty().contains("Unsupported URL")) throw e // an update won't help
                     // TikTok changes often; an outdated yt-dlp is the usual cause. Update once and retry.
                     Log.w(TAG, "Download failed, updating yt-dlp and retrying", e)
                     dir.listFiles()?.forEach { it.delete() }
                     updateDownloader()
-                    download(target, dir)
+                    downloadFirst(targets, dir)
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Download failed for a shared link", e)
@@ -119,9 +122,11 @@ class SoundRepository(
                 name = title?.take(MAX_NAME_LENGTH),
                 source = SoundSource.LINK,
                 maker = maker,
-                songTitle = song?.title ?: field(2),
-                songArtist = song?.artist ?: field(3),
+                // yt-dlp cannot tell a real song from a renamed TikTok upload, so no song info for TikTok there.
+                songTitle = song?.title ?: field(2).takeUnless { TikTokPage.isTikTok(url) },
+                songArtist = song?.artist ?: field(3).takeUnless { TikTokPage.isTikTok(url) },
             )
+            song?.spotifyId?.let { SpotifyIds.save(context, id, it, fromSpotify = true) }
             (song?.coverUrl ?: field(4))?.takeIf { it.startsWith("https://") }?.let { saveCover(id, it) }
             id
         } finally {
@@ -129,17 +134,32 @@ class SoundRepository(
         }
     }
 
+    /** The songs of a shared Spotify playlist or album, or null when the link is something else. */
+    suspend fun spotifyCollection(url: String): SpotifyCollection? = withContext(Dispatchers.IO) {
+        try {
+            val path = SpotifyLink.collectionPath(url)
+                ?: if (SpotifyLink.trackId(url) == null) SpotifyLink.collectionPath(finalUrl(url)) else null
+            path?.let { SpotifyLink.parseCollection(get(SpotifyLink.embedUrlFor(it), desktop = true).use { s -> s.readBytes().toString(Charsets.UTF_8) }) }
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not read the Spotify playlist", e)
+            null
+        }
+    }
+
+    /** Where a short link (spotify.link) ends up. */
+    private fun finalUrl(url: String): String {
+        val conn = open(url, desktop = true)
+        try {
+            conn.inputStream.use { it.readBytes() }
+            return conn.url.toString()
+        } finally {
+            conn.disconnect()
+        }
+    }
+
     /** Title and artist of a shared Spotify track (short links are opened first). Null when unknown. */
     private fun spotifySong(url: String): SpotifySong? = try {
-        val id = SpotifyLink.trackId(url) ?: run {
-            val conn = open(url, desktop = true)
-            try {
-                conn.inputStream.use { it.readBytes() } // follows the redirect to the track page
-                SpotifyLink.trackId(conn.url.toString())
-            } finally {
-                conn.disconnect()
-            }
-        }
+        val id = SpotifyLink.trackId(url) ?: SpotifyLink.trackId(finalUrl(url))
         id?.let { SpotifyLink.parseEmbed(get(SpotifyLink.embedUrl(it), desktop = true).use { s -> s.readBytes().toString(Charsets.UTF_8) }) }
             .also { if (it == null) Log.w(TAG, "No song data for Spotify link (track id: $id)") }
     } catch (e: Exception) {
@@ -186,7 +206,13 @@ class SoundRepository(
     private suspend fun fromTikTokPage(url: String, dir: File): Long? {
         val (file, sound) = try {
             val html = get(url).use { it.readBytes().toString(Charsets.UTF_8) }
-            val sound = TikTokPage.parseSound(html) ?: return null.also { Log.w(TAG, "No sound data in the TikTok page") }
+            val mobile = TikTokPage.parseSound(html) ?: return null.also { Log.w(TAG, "No sound data in the TikTok page") }
+            // The desktop page (videos only) also says whether the sound is a real song, and links it to Spotify.
+            val desktop = if (mobile.original == null) {
+                runCatching { TikTokPage.parseSound(get(url, desktop = true).use { it.readBytes().toString(Charsets.UTF_8) }) }.getOrNull()
+            } else null
+            val sound = mobile.copy(original = desktop?.original ?: mobile.original, spotifyId = mobile.spotifyId ?: desktop?.spotifyId)
+            Log.i(TAG, "TikTok sound '${sound.title}' by '${sound.author}': original=${sound.original} spotify=${sound.spotifyId}")
             val conn = open(sound.audioUrl)
             val ext = if (conn.contentType.orEmpty().contains("mp4")) "m4a" else "mp3"
             val file = File(dir, "audio.$ext")
@@ -209,9 +235,11 @@ class SoundRepository(
             name = sound.title?.take(MAX_NAME_LENGTH),
             source = SoundSource.LINK,
             maker = sound.author,
-            songTitle = sound.title.takeUnless { sound.original },
-            songArtist = sound.author.takeUnless { sound.original },
+            // Only a sound TikTok marks as a real song gets song info: renamed uploads gave random Spotify matches.
+            songTitle = sound.title.takeIf { sound.original == false },
+            songArtist = sound.author.takeIf { sound.original == false },
         )
+        sound.spotifyId?.let { SpotifyIds.save(context, id, it) }
         sound.coverUrl?.let { saveCover(id, it) }
         return id
     }
@@ -234,6 +262,32 @@ class SoundRepository(
         val conn = open(url, desktop)
         if (conn.responseCode !in 200..299) throw java.io.IOException("HTTP ${conn.responseCode}")
         return conn.inputStream
+    }
+
+    /** The first target that downloads; the last error when none does. */
+    private fun downloadFirst(targets: List<String>, dir: File): String {
+        var last: Exception? = null
+        for (target in targets) {
+            try {
+                dir.listFiles()?.forEach { it.delete() }
+                return download(target, dir)
+            } catch (e: Exception) {
+                Log.w(TAG, "Download from ${target.substringBefore('?')} failed", e)
+                last = e
+            }
+        }
+        throw last ?: IllegalArgumentException("Nothing to download")
+    }
+
+    /** Downloads a song only to compare against (lyrics sync); it is never added to the library. */
+    fun downloadReference(artist: String?, title: String, dir: File): File? = try {
+        ensureDownloaderReady()
+        val song = SpotifySong(title, artist, null)
+        downloadFirst(listOf(SpotifyLink.musicSearchUrl(song), SpotifyLink.searchQuery(song)), dir)
+        dir.listFiles()?.firstOrNull { !it.name.endsWith(".part") && it.length() > 0 }
+    } catch (e: Exception) {
+        Log.w(TAG, "Could not download a reference song", e)
+        null
     }
 
     private fun download(url: String, dir: File): String {
