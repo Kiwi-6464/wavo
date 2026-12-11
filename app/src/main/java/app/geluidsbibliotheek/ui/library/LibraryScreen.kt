@@ -35,6 +35,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -58,6 +59,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.geluidsbibliotheek.AppContainer
 import app.geluidsbibliotheek.ui.importing.ImportJobState
+import app.geluidsbibliotheek.data.SoundOrigins
+import app.geluidsbibliotheek.ui.SoundGroup
+import app.geluidsbibliotheek.data.SpotifyIds
 import app.geluidsbibliotheek.ui.importing.ImportJobViewModel
 import app.geluidsbibliotheek.ui.importing.ImportOptions
 import app.geluidsbibliotheek.ui.importing.ImportStatus
@@ -96,8 +100,9 @@ fun LibraryScreen(
     onOpenSound: (Long) -> Unit,
     onRecord: () -> Unit,
 ) {
+    val appContext = LocalContext.current.applicationContext
     val viewModel: LibraryViewModel = viewModel(
-        factory = viewModelFactory { initializer { LibraryViewModel(container.sounds) } },
+        factory = viewModelFactory { initializer { LibraryViewModel(container.sounds) { SoundOrigins.get(appContext, it) ?: if (SpotifyIds.fromSpotify(appContext, it)) "spotify" else null } } },
     )
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val playback by container.player.state.collectAsStateWithLifecycle()
@@ -111,6 +116,8 @@ fun LibraryScreen(
     )
     val importState by importJob.state.collectAsStateWithLifecycle()
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
+    // Blocks with more than 5 sounds show 5; "show all" opens one block (names joined by commas, so it survives rotation).
+    var openedBlocks by rememberSaveable { mutableStateOf("") }
 
     // A pasted link is downloaded the same way as a shared one, with its progress in the sheet.
     val pasteLink: () -> Unit = {
@@ -273,19 +280,41 @@ fun LibraryScreen(
                         body = stringResource(R.string.library_no_results_body),
                     )
                 }
-                else -> items(ui.items, key = { it.id }) { sound ->
-                    val isThis = playback.soundId == sound.id && playback.hasItem
-                    SoundRow(
-                        sound = sound,
-                        isPlaying = isThis && playback.isPlaying,
-                        onClick = { onOpenSound(sound.id) },
-                        onPlay = { container.togglePlay(sound) },
-                    )
+                // One block per origin (TikTok, Instagram, Spotify, ...), newest first inside each block.
+                else -> ui.groups.forEach { (group, sounds) ->
+                    val searching = ui.query.isNotBlank() // a search shows every match
+                    val open = searching || group.name in openedBlocks.split(',')
+                    val collapsible = sounds.size > COLLAPSED_COUNT && !searching
+                    item(key = "group-${group.name}") { SectionTitle("${stringResource(groupLabel(group))} · ${sounds.size}") }
+                    items(if (open) sounds else sounds.take(COLLAPSED_COUNT), key = { it.id }) { sound ->
+                        val isThis = playback.soundId == sound.id && playback.hasItem
+                        SoundRow(
+                            sound = sound,
+                            isPlaying = isThis && playback.isPlaying,
+                            onClick = { onOpenSound(sound.id) },
+                            onPlay = { container.togglePlay(sound) },
+                        )
+                    }
+                    if (collapsible) {
+                        item(key = "more-${group.name}") {
+                            TextButton(
+                                onClick = {
+                                    val names = openedBlocks.split(',').filter { it.isNotEmpty() }
+                                    openedBlocks = (if (group.name in names) names - group.name else names + group.name).joinToString(",")
+                                },
+                                modifier = Modifier.padding(horizontal = 12.dp).height(48.dp),
+                            ) {
+                                Text(if (open) stringResource(R.string.group_show_less) else stringResource(R.string.group_show_all, sounds.size))
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 }
+
+private const val COLLAPSED_COUNT = 5
 
 @Composable
 private fun SectionTitle(text: String) {
@@ -399,6 +428,15 @@ private fun filterLabel(filter: SourceFilter): Int = when (filter) {
     SourceFilter.SHARE -> R.string.source_share
     SourceFilter.FILE -> R.string.source_file
     SourceFilter.RECORDING -> R.string.source_recording
+}
+
+private fun groupLabel(group: SoundGroup): Int = when (group) {
+    SoundGroup.TIKTOK -> R.string.filter_tiktok
+    SoundGroup.INSTAGRAM -> R.string.filter_instagram
+    SoundGroup.SPOTIFY -> R.string.group_spotify
+    SoundGroup.LINKS -> R.string.group_links
+    SoundGroup.FILES -> R.string.group_files
+    SoundGroup.RECORDINGS -> R.string.group_recordings
 }
 
 private fun sortLabel(mode: SortMode): Int = when (mode) {

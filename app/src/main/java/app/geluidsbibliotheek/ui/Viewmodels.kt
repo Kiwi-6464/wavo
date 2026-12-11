@@ -37,6 +37,9 @@ enum class SortMode { NAME, ADDED, DURATION }
 
 enum class SourceFilter { ALL, SHARE, FILE, RECORDING }
 
+/** The blocks of the home screen: where a sound came from. Order = order on screen. */
+enum class SoundGroup { TIKTOK, INSTAGRAM, SPOTIFY, LINKS, FILES, RECORDINGS }
+
 data class LibraryUi(
     val items: List<SoundEntity> = emptyList(),
     val totalCount: Int = 0,
@@ -44,9 +47,11 @@ data class LibraryUi(
     val sort: SortMode = SortMode.ADDED,
     val filter: SourceFilter = SourceFilter.ALL,
     val loaded: Boolean = false,
+    /** [items] split by origin, each block in the chosen sort order; empty blocks are left out. */
+    val groups: List<Pair<SoundGroup, List<SoundEntity>>> = emptyList(),
 )
 
-class LibraryViewModel(private val sounds: SoundRepository) : ViewModel() {
+class LibraryViewModel(private val sounds: SoundRepository, private val originOf: (Long) -> String?) : ViewModel() {
     private val query = MutableStateFlow("")
     private val sort = MutableStateFlow(SortMode.ADDED)
     private val filter = MutableStateFlow(SourceFilter.ALL)
@@ -67,8 +72,20 @@ class LibraryViewModel(private val sounds: SoundRepository) : ViewModel() {
             SortMode.ADDED -> filtered.sortedByDescending { it.toegevoegdOp }
             SortMode.DURATION -> filtered.sortedByDescending { it.duurMs }
         }
-        LibraryUi(sorted, all.size, q, s, f, loaded = true)
+        val groups = sorted.groupBy { groupOf(it) }.toList().sortedBy { it.first.ordinal }
+        LibraryUi(sorted, all.size, q, s, f, loaded = true, groups = groups)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), LibraryUi())
+
+    private fun groupOf(sound: SoundEntity): SoundGroup = when (originOf(sound.id)) {
+        "tiktok" -> SoundGroup.TIKTOK
+        "instagram" -> SoundGroup.INSTAGRAM
+        "spotify" -> SoundGroup.SPOTIFY
+        else -> when (SoundSource.fromKey(sound.bron)) {
+            SoundSource.LINK -> SoundGroup.LINKS
+            SoundSource.RECORDING -> SoundGroup.RECORDINGS
+            else -> SoundGroup.FILES
+        }
+    }
 
     fun setQuery(value: String) {
         query.value = value

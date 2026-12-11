@@ -252,4 +252,12 @@
     <string name="lyrics_sync_hint">Tik tijdens het afspelen op de regel die je nu hoort, dan loopt de tekst mee.</string>
     <string name="lyrics_resync">Opnieuw gelijkzetten</string>
     <string name="lyrics_syncing">Gelijkzetten…</string>
+    <string name="filter_tiktok" translatable="false">TikTok</string>
+    <string name="filter_instagram" translatable="false">Instagram</string>
+    <string name="group_spotify">Spotify</string>
+    <string name="group_links">Andere links</string>
+    <string name="group_files">Bestanden</string>
+    <string name="group_recordings">Opnames</string>
+    <string name="group_show_all">Toon alle %1$d</string>
+    <string name="group_show_less">Minder tonen</string>
 </resources>

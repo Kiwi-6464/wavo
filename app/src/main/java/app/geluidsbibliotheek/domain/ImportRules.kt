@@ -2,6 +2,14 @@ package app.geluidsbibliotheek.domain
 
 /** Checks for files that the person hands to the app. */
 object ImportRules {
+    /** The site a shared link comes from ("tiktok", "instagram", "spotify"), to group the home screen; null for other sites. */
+    fun sourceSite(url: String): String? = when {
+        Regex("""^https?://(open\.spotify\.com|spotify\.link|[a-z0-9-]+\.app\.link)/""", RegexOption.IGNORE_CASE).containsMatchIn(url.trim()) -> "spotify"
+        Regex("""^https?://([a-z0-9-]+\.)*tiktok\.com/""", RegexOption.IGNORE_CASE).containsMatchIn(url.trim()) -> "tiktok"
+        Regex("""^https?://([a-z0-9-]+\.)*(instagram\.com|instagr\.am)/""", RegexOption.IGNORE_CASE).containsMatchIn(url.trim()) -> "instagram"
+        else -> null
+    }
+
     /** Largest file the app accepts. */
     const val MAX_BYTES = 50L * 1024 * 1024
 

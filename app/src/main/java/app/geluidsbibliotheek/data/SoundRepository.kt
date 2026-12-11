@@ -83,7 +83,13 @@ class SoundRepository(
      * Downloads the sound behind a link someone shared (TikTok, Instagram, YouTube, ...) with yt-dlp
      * and adds it to the library like any other file, so it plays offline afterwards.
      */
-    suspend fun importFromLink(url: String, known: SpotifySong? = null): Long = withContext(Dispatchers.IO) {
+    suspend fun importFromLink(url: String, known: SpotifySong? = null): Long =
+        downloadLink(url, known).also { id ->
+            // Remembered so the home screen can group sounds by where they came from.
+            (if (known != null) "spotify" else ImportRules.sourceSite(url))?.let { SoundOrigins.save(context, id, it) }
+        }
+
+    private suspend fun downloadLink(url: String, known: SpotifySong?): Long = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "download-${UUID.randomUUID()}").apply { mkdirs() }
         try {
             // Spotify: its audio is encrypted, so find the same song on YouTube by title and artist.

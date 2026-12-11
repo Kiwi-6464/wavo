@@ -47,4 +47,14 @@ class ImportRulesTest {
         assertNull(ImportRules.findUrl(""))
         assertNull(ImportRules.findUrl(null))
     }
+
+    @Test
+    fun source_site_follows_the_link() {
+        assertEquals("tiktok", ImportRules.sourceSite("https://vm.tiktok.com/ZGabc/"))
+        assertEquals("tiktok", ImportRules.sourceSite("https://www.tiktok.com/@a/photo/1"))
+        assertEquals("instagram", ImportRules.sourceSite("https://www.instagram.com/reel/abc/"))
+        assertEquals("spotify", ImportRules.sourceSite("https://open.spotify.com/track/abc?si=1"))
+        assertNull(ImportRules.sourceSite("https://www.youtube.com/watch?v=1"))
+        assertNull(ImportRules.sourceSite("https://eviltiktok.com.example/x"))
+    }
 }

@@ -252,4 +252,10 @@
     <string name="lyrics_sync_hint">While it plays, tap the line you hear right now and the lyrics follow along.</string>
     <string name="lyrics_resync">Sync again</string>
     <string name="lyrics_syncing">Syncing…</string>
+    <string name="group_spotify">Spotify</string>
+    <string name="group_links">Other links</string>
+    <string name="group_files">Files</string>
+    <string name="group_recordings">Recordings</string>
+    <string name="group_show_all">Show all %1$d</string>
+    <string name="group_show_less">Show less</string>
 </resources>
